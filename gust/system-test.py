@@ -4,7 +4,7 @@
 system-test.py LIVE-DTB [LINUX-IMAGE [XNU-KERNEL]]. Called by build.sh. RAM is at 0x40000000 as on the phone; the display
 registers are plain memory in the test build of the hook.
 """
-import os, pathlib, socket, struct, subprocess, sys, tempfile, time
+import os, pathlib, re, socket, struct, subprocess, sys, tempfile, time
 import pack
 OUT = pathlib.Path(__file__).parent / "out"
 DTB, KERNEL, START, OVL, SEEN, REC, FILE = 0x4bc80000, 0x40080000, 0x48000000, 0x50000000, 0x50010000, 0x4d0e0000, 0x60000000
@@ -145,7 +145,8 @@ def picture(fb, name):
 
 def xnu_cycle(hook, dtb, regs, kernel):
     """Asked for once: XNU starts, comes back, the machine resets, the next start is Linux with XNU's log."""
-    image, *_, entry = pack.hook_image(FAKE, hook, kernel, "virt")
+    disk = (OUT / "first").read_bytes()
+    image, *_, entry = pack.hook_image(FAKE, hook, kernel, "virt", disk=disk)
     last = [b"", 0]
     def watch(i, fb, say):
         if fb != last[0]: last[:] = fb, last[1] + 1; picture(fb, "xnu.pgm")
@@ -158,6 +159,19 @@ def xnu_cycle(hook, dtb, regs, kernel):
     x = struct.unpack("<9Q", seen)
     assert x[8] == 0x600d and x[:4] == (DTB, 0x11, 0x22, 0x33) and x[7] == KERNEL + entry, "Linux did not follow"
     assert v[0] == 2 and v[5] and b"Darwin Kernel Version" in log, "no log from XNU"
+    ticks = [tuple(map(int, m)) for m in re.findall(rb"slept (\d+) times, the clock says (\d+) ms\r?\n", log)]
+    print("first program:", ticks)
+    assert b"process 1, user 0" in log and len(ticks) >= 10 and all(0 <= ms - 1000 * n < 1000 for n, ms in ticks), "the program did not run"
+    assert b"panic(" not in log and b"loader_return_after expired" in log
+
+    (OUT / "xnu.pgm").replace(OUT / "first.pgm")
+    (OUT / "xnu.log").replace(OUT / "first.log")
+
+    # Something that is no program: XNU gives up, Linux follows.
+    image, *_ = pack.hook_image(FAKE, hook, kernel, "virt", disk=b"nothing" * 3000)
+    _, (seen, rec, log) = run(image, dtb, regs, 90, [(SEEN, 72), (REC, 224), (REC + 0x1000, 0xe000)], "bad disk", watch)
+    assert struct.unpack("<9Q", seen)[8] == 0x600d and b"Process 1 exec of" in log and struct.unpack("<7Q", rec[168:224])[0] == 2
+    print("bad disk: XNU gave up, Linux followed")
 
     # It never comes back: the watchdog's reset (here the monitor's) has to end in Linux too.
     image, *_ = pack.hook_image(FAKE, hook, kernel, "virt", returns=False)

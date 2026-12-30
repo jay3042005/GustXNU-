@@ -10,7 +10,7 @@ MACHINES = {
     "gust": dict(freq=13000000, io=(0x0c000000, 0x14000000), gic=(0x0c000000, 0x0c040000), psci="smc"),
     "virt": dict(freq=62500000, io=(0x08000000, 0x18000000), gic=(0x08000000, 0x080a0000), psci="hvc"),    # QEMU
 }
-ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15"
+ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15 systrace=1"
 
 def macho(data):
     magic, _, _, _, count, _, _, _ = struct.unpack_from("<8I", data)
@@ -57,14 +57,14 @@ def nvram():
 
 q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
 
-def tree(m, panic_log):
+def tree(m, panic_log, disk):
     f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
     return Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
                                 ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
         Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(LOW)), ("dram-size", q(HIGH - LOW)),
                         ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
                         ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
-                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map")]),
+                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map", [("RAMDisk", q(*disk))] if disk else [])]),
         Tree("defaults", [("kern.vm_compressor", 2)]),
         Tree("product"),
         Tree("options"),
@@ -90,6 +90,8 @@ def patch(segments, sym, returns_to):
     RET = 0xd65f03c0
     # No serial port is wired up. Its driver would wait for a flag that never comes, at every character.
     for name in ("_mt6577_uart_putc", "_mt6577_uart_puts", "_vmapple_uart_init"): put(name, RET)
+    # With a root disk these two start drivers of other phones, USB among them; it would write to this phone's USB block.
+    for name in ("_redwood_input_init", "_redwood_audio_init"): put(name, RET)
     put("_vmapple_uart_transmit_ready", 0x52800020, RET)
     put("_vmapple_uart_receive_ready", 0x52800000, RET)
     put("_vmapple_uart_transmit_data", RET)
@@ -106,14 +108,16 @@ def patch(segments, sym, returns_to):
     struct.pack_into("<3Q", data, o + 8, returns_to, 0, SLIDE % 2**64)
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
-def payload(kernel, machine, returns_to, args=ARGS):
+def payload(kernel, machine, returns_to, args=ARGS, disk=b""):
     m = MACHINES[machine]
     segments, sym, entry = macho(kernel)
     up = lambda n: (n + PAGE - 1) & -PAGE
     parts = [(va + SLIDE, room, data) for _, va, room, data in patch(segments, sym, returns_to)]
     panic_log = up(max(to + room for to, room, _ in parts))
-    dt_at = panic_log + 0x80000
-    dt = tree(m, panic_log)
+    disk_at = panic_log + 0x80000
+    disk += bytes(-len(disk) % PAGE)
+    dt_at = disk_at + len(disk)
+    dt = tree(m, panic_log, disk and (disk_at, len(disk)))
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
     ba = struct.pack("<HH4x4Q", 2, 2, VIRT, LOW, HIGH - LOW, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)
@@ -121,6 +125,7 @@ def payload(kernel, machine, returns_to, args=ARGS):
     ba = ba.ljust(720, b"\0") + struct.pack("<2Q", 0, HIGH - LOW)
     assert len(args) < 608 and dt.count(b"SEEDSEED" * 8) == 1
     parts += [(panic_log, 0x80000, b""), (dt_at, up(len(dt)), dt), (ba_at, PAGE, ba)]
+    if disk: parts.append((disk_at, len(disk), disk))
     parts.sort()
     assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= LOW and top <= HIGH
     head = struct.pack("<8s10Q", b"XNUPAYL1", entry + SLIDE, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], LOW, HIGH,

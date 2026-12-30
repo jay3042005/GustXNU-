@@ -71,7 +71,19 @@ Built 2026-12-30 in WSL from the Merlinx tree `efd7f1bb`, clang 18, in one minut
 - Not shown yet: running for longer, more than one core, any driver.
 - QEMU cannot show: the real interrupt controller under GenieZone, cache effects, how slow the text console is here.
 
-`gust/system-test.py` covers the normal way, a kernel that never returns, a wrong clock and occupied memory. The panic
+### The first program
+
+`first.c` is a static program of 32 KB. The file itself is the RAM disk (`RAMDisk` in the device tree, md0): the kernel's mockfs
+shows any device that is not APFS as `/sbin/launchd`. `pack.py ... OUT KERNEL out/first` puts it in.
+
+- With a root disk the kernel calls `redwood_input_init` and `redwood_audio_init`. The first starts a USB driver by default that writes to
+  0x11200000 and 0x11cc0000. `xnu.py` cuts both out. Everything else there needs its own boot argument (source and
+  disassembly read, not run).
+- In QEMU: runs as process 1, 14 sleeps of one second, clock 0.9 % late in total, then the 15 s limit brings the loader back.
+- Its text is in the saved log: what a program writes to /dev/console goes there too.
+- **Not run on the phone yet.** New there: root mount, starting a program, EL0, 15 s of timer interrupts, the 15 s limit itself.
+
+`gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
 "specified root memory device, md0, has not been configured" is the expected end.
 
 ## Answer

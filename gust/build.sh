@@ -26,4 +26,10 @@ hook() {
 hook hook
 hook hook-test -DOVL_REGS=0x50000000 -DPSCI_HVC
 hook hook-fault -DOVL_REGS=0x0f000000
+# The first program, as XNU's root disk. Apple's format, so with Theos' tools and SDK.
+if [ -n "${XNU_KERNEL:-}" ]; then (
+    set +u; source "${XNU_ENV:-$HOME/gustxnu/tree/xnu-env.sh}"
+    xnu-clang -arch arm64 -Os -static -nostdlib -ffreestanding -fno-stack-protector -fno-builtin -Wall -Wextra -Werror \
+        -Wl,-e,_start -Wl,-pagezero_size,0x100000000 -o out/first first.c
+); fi
 python3 system-test.py "$dtb" ${LINUX_IMAGE:+"$LINUX_IMAGE"} ${XNU_KERNEL:+"$XNU_KERNEL"}
