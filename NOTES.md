@@ -274,3 +274,14 @@ Cortex-A75/A55 lacks it. (UniXNU lists iPadOS 17 for older chips; its MT6768 por
 - A transfer that fails is read again by PIO; after four there are no more tries.
 - What is left: between 40 and 100 s almost nothing is read. `lsd` builds the list of apps from nothing at every start, because `/var` is
   empty: 45.6 s of processor time in one thread (home run of 2026-12-30), and SpringBoard waits for it.
+
+## Processor speed
+
+- The bootloader leaves the A55 cores at 1175 MHz, the A75 cores at 1087 MHz, both at 0.8 V. `gust/speed.c` (`speed=1`) goes to Debian's 1800 MHz
+  at 1.00625 V and 2000 MHz at 1.0875 V. The framebuffer's own measurement on the phone: 1799 and 1999 MHz.
+- As in Linux: voltage first, the cores on the backup clock (MAINPLL, 1092 MHz) through the switches at `mcucfg` 0xa2a0 and 0xa2a4 while their PLL changes.
+- The MT6358 moves the memory cells' voltage by itself (registers 0x1b64 and 0x1b6c read 6): core + 0.1 V, at least 0.85 V, at most 1.11875 V. Setting it
+  by hand does nothing.
+- Heat: the eight sensors as in Linux's `auxadc_thermal.c`; read in Debian through `/dev/mem`, the highest was the same as Linux's to the last digit. From
+  70 degrees one level down, from 80 to the bootloader's speed, below 62 up again. No reading, no speed. In 5 minutes of iOS 72 at most, 8 changes.
+- First full picture after about 94 s instead of 136.

@@ -17,7 +17,7 @@ ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15 systrace=1"
 LONG = "debug=0x8 serial=0 -v cpus=8 small_cores=0 rd=md0 toprgu=0x10007000 loader_return_after="
 
 # The same with iOS drawing on the screen instead of the kernel's text. All cores from the start, the date, touch and buttons.
-HOME = "debug=0x8 serial=0 cpus=8 small_cores=0 small_cores_after=0 rd=md0 toprgu=0x10007000 fbscale=2 fbfit=1 fb_threads=4 aks_keys=1 touchscreen=3 buttons=2 epoch={} loader_return_after="
+HOME = "debug=0x8 serial=0 cpus=8 small_cores=0 small_cores_after=0 rd=md0 toprgu=0x10007000 fbscale=2 fbfit=1 fb_threads=4 aks_keys=1 touchscreen=3 buttons=2 speed=1 epoch={} loader_return_after="
 
 def macho(data):
     magic, _, _, _, count, _, _, _ = struct.unpack_from("<8I", data)

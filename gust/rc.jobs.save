@@ -1,0 +1,2 @@
+# In the emulator only: keeps iOS's data folder for the phone (varstate.c), after the disk image.
+/redwood/bin/varstate save /dev/rmd0 2481295360

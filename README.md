@@ -17,7 +17,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | All eight cores, and longer than the watchdog's 30 s | works on the phone, 2026-12-30: 75 s, then back to Linux by itself |
 | Apple's `launchd` with `logd`, `notifyd`, `cfprefsd`, `distnoted` | **works on the phone**, 2026-12-30: 45 s, then back to Linux by itself |
 | The 2.5 GB system image, read from the phone's storage | **works on the phone**, 2026-12-30: 120 s. Read only, a file beside Linux, no new partition |
-| The home screen of iOS 16.5, drawn by the processor | **seen on the phone**, 2026-12-30: 5 minutes, then back to Linux by itself. First full picture after about 136 s |
+| The home screen of iOS 16.5, drawn by the processor | **seen on the phone**, 2026-12-30: 5 minutes, then back to Linux by itself. First full picture after about 94 s |
 | Touch and the power button | **work on the phone**, 2026-12-30 |
 | Graphics chip, saving data, Wi-Fi, sound | not yet |
 
@@ -39,6 +39,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | [`gust/emmc.c`](gust/emmc.c), [`gust/emmc-read.h`](gust/emmc-read.h), [`gust/emmc-test.c`](gust/emmc-test.c) | The root disk from the eMMC, without any way to write; its test |
 | [`gust/disk-map.py`](gust/disk-map.py) | Tells XNU where that file lies |
 | [`gust/touch.c`](gust/touch.c), [`gust/touch-read.h`](gust/touch-read.h), [`gust/touch-test.c`](gust/touch-test.c) | The touch screen; its test against a chip made of code |
+| [`gust/speed.c`](gust/speed.c), [`gust/speed-set.h`](gust/speed-set.h), [`gust/speed-test.c`](gust/speed-test.c) | The processors at full speed, less when hot; its test |
 | [`gust/rc.jobs.home`](gust/rc.jobs.home) | What the home screen's test runs: shows which program waits for which |
 | [`gust/pack.py`](gust/pack.py) | Puts the hook, and XNU, into a boot image that already works |
 | [`gust/replay.c`](gust/replay.c), [`gust/system-test.py`](gust/system-test.py) | Tests, without a phone |
@@ -55,7 +56,7 @@ LIBFDT=/path/to/linux/scripts/dtc/libfdt LIVE_DTB=/path/to/fdt bash gust/build.s
 The kernel, with `clang lld llvm m4 autoconf automake flex bison libncurses-dev uuid-dev`, [Theos' toolchain](https://github.com/L1ghtmann/llvm-project/releases) in `~/theos/toolchain` and [`iPhoneOS16.5.sdk`](https://github.com/theos/sdks) in `~/theos/sdks`. Do not run that project's installer, it is for another phone:
 
 ```sh
-cd upstream/IOS-for-Merlinx && xnu/apply.sh && patch -d xnu-src/xnu-8796.121.2 -p1 < ../../gust/xnu.patch && cp ../../gust/emmc.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_emmc.c && cp ../../gust/{emmc,touch}-read.h xnu-src/xnu-8796.121.2/bsd/dev/ && cp ../../gust/touch.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_nvt.c && xnu-deps/setup.sh && ./xnu-build.sh -j$(nproc) -k
+cd upstream/IOS-for-Merlinx && xnu/apply.sh && patch -d xnu-src/xnu-8796.121.2 -p1 < ../../gust/xnu.patch && cp ../../gust/emmc.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_emmc.c && cp ../../gust/{emmc,touch}-read.h xnu-src/xnu-8796.121.2/bsd/dev/ && cp ../../gust/touch.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_nvt.c && cp ../../gust/speed.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_speed.c && cp ../../gust/speed-set.h xnu-src/xnu-8796.121.2/bsd/dev/ && xnu-deps/setup.sh && ./xnu-build.sh -j$(nproc) -k
 ```
 
 `XNU_KERNEL=…/mach.development.bcm2837` in front of `gust/build.sh` then tests the whole way: asked for, XNU, reset, Linux.

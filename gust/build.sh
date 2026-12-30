@@ -25,6 +25,7 @@ hook() {
 }
 gcc -O2 -Wall -Wextra -Werror emmc-test.c -o out/emmc-test && out/emmc-test
 gcc -O2 -Wall -Wextra -Werror touch-test.c -o out/touch-test && out/touch-test
+gcc -O2 -Wall -Wextra -Werror speed-test.c -o out/speed-test && out/speed-test
 hook hook
 aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static load-disk.c -o out/load-disk
 aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static -DPSCI_HVC load-disk.c -o out/load-disk-test
