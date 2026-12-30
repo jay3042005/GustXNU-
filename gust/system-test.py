@@ -66,7 +66,7 @@ str x10, [x9, #64]
 1: wfe
 b 1b""", 0)
 
-def run(image, dtb, regs, wait, dumps, name, watch=None, more=("-m", "4G"), lk=LK):
+def run(image, dtb, regs, wait, dumps, name, watch=None, more=("-m", "6G"), lk=LK):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         assert len(image) <= (0x3400000 if lk is LK else 0x4400000)
@@ -161,8 +161,8 @@ def xnu_cycle(hook, dtb, regs, kernel):
     assert x[8] == 0x600d and x[:4] == (DTB, 0x11, 0x22, 0x33) and x[7] == KERNEL + entry, "Linux did not follow"
     assert v[0] == 2 and v[5] and b"Darwin Kernel Version" in log, "no log from XNU"
     ticks = [tuple(map(int, m)) for m in re.findall(rb"slept (\d+) times, the clock says (\d+) ms\r?\n", log)]
-    print("first program:", ticks)
-    assert b"process 1, user 0" in log and len(ticks) >= 10 and all(0 <= ms - 1000 * n < 1000 for n, ms in ticks), "the program did not run"
+    print("first program:", ticks, *re.findall(rb"stack off by \d+", log))
+    assert re.search(rb"process 1, stack off by \d+, user 0", log) and len(ticks) >= 10 and all(0 <= ms - 1000 * n < 1000 for n, ms in ticks), "the program did not run"
     assert b"panic(" not in log and b"loader_return_after expired" in log
 
     (OUT / "xnu.pgm").replace(OUT / "first.pgm")

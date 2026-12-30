@@ -34,7 +34,9 @@ void hook_main(const void *dt, const struct payload *xnu)
     REC->stage = 4;
 
     if (xnu) {
-        if (REC->result) REC->result = xnu_boot(dt, xnu, REC->result);     // returns only if it refuses
+        // Both return only if they refuse.
+        if (REC->result && !(xnu = xnu_next(xnu))) REC->result = 0xbad7;
+        else if (REC->result) REC->result = xnu_boot(dt, xnu, REC->result);
         return;
     }
 

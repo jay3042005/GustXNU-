@@ -15,11 +15,11 @@ static long start_program(char **args)
 
 #define RUN(...) (char *[]){__VA_ARGS__, 0}
 
-void start(void)
+void begin(u64 stack)
 {
     out = (int)call(5, (long)"/dev/console", 2, 0, 0, 0, 0);
     for (int fd = 0; fd < 3; fd++) if (fd != out) call(90, out, fd, 0, 0, 0, 0);
-    say("\n=== programs of iOS 16.5 ===\n");
+    say("\n=== programs of iOS 16.5 === (stack off by "); number(stack & 15); say(")\n");
     char **list[] = {
         RUN("/bin/version"), RUN("/bin/df"), RUN("/sbin/mount"), RUN("/usr/bin/vm_stat"), RUN("/bin/ps", "-A"),
         RUN("/usr/sbin/ioreg", "-r", "-d", "1", "-c", "IOPlatformExpertDevice"),

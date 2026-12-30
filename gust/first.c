@@ -6,7 +6,7 @@ static long ask(const char *name, void *to, u64 size)
     return call(274, (long)name, length(name), (long)to, (long)&size, 0, 0);
 }
 
-void start(void)
+void begin(u64 stack)
 {
     char text[64];
     u64 memory = 0;
@@ -19,7 +19,7 @@ void start(void)
         "   #   #  #####  #####  #####   ###          ####    ###   ####   ####\n\n"
         "   This is a program, not the kernel.\n   It runs on Apple's XNU, on a POCO C65.\n\n");
     say("   process "); number(call(20, 0, 0, 0, 0, 0, 0));
-    say(", user "); number(call(24, 0, 0, 0, 0, 0, 0));
+    say(", stack off by "); number(stack & 15); say(", user "); number(call(24, 0, 0, 0, 0, 0, 0));
     if (ask("kern.osrelease", text, sizeof(text) - 1) >= 0) { text[63] = 0; say("\n   Darwin "); say(text); }
     if (ask("hw.memsize", &memory, sizeof(memory)) >= 0) { say(", "); number(memory >> 20); say(" MB"); }
     say("\n\n");

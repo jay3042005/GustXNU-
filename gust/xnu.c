@@ -13,6 +13,8 @@ struct payload {
 struct stash { uint64_t magic, state, reason, code, elr, far, size, started, ended, log, log_len, disk_crc, disk_ticks; char text[]; };
 #define ST ((volatile struct stash *)0x80200000)
 #define ST_END 0x80220000
+#define NEXT 0x1a0000000                // magic, size, CRC-32; the payload 64 bytes on
+#define NEXT_MAGIC 0x5458454e54535547    // "GUSTNEXT"
 #define TABLES 0x80220000              // two pages, for check_disk()
 #define TABLES_END 0x80222000
 #define STASH 0x4853415453554e58      // "XNUSTASH"
@@ -92,20 +94,39 @@ static int is_free(const void *dt, uint64_t low, uint64_t high)
     return found;
 }
 
-// The disk went through a restart in memory. XNU has no way to notice a broken page.
-static int check_disk(const struct payload *p)
+// CRC-32 of memory above 4 GB that went through a restart. 0 as well if it cannot be read.
+static uint32_t checksum(uint64_t at, uint64_t size)
 {
     volatile uint64_t *top = (volatile uint64_t *)TABLES, *low = top + 512;
-    uint64_t at = p->disk, end = at + p->disk_size, here = (uint64_t)cached_crc, from = sysreg(cntvct_el0);
-    if (at & 63 || p->disk_size & 63 || end > p->high || (here - 0x40000000) >> 30 || !(sysreg(id_aa64isar0_el1) >> 16 & 15)) return 0;
+    uint64_t end = at + size, here = (uint64_t)cached_crc;
+    if (!size || at & 63 || size & 63 || at < 0x100000000 || end < at || end > 0x1bfe00000) return 0;
+    if ((here - 0x40000000) >> 30 || !(sysreg(id_aa64isar0_el1) >> 16 & 15)) return 0;
     for (int i = 0; i < 1024; i++) top[i] = 0;
     low[(here - 0x40000000) >> 21] = (here & -0x200000ull) | 0x785;                                       // this code, not cached
     top[1] = (uint64_t)low | 3;
-    for (uint64_t g = at >> 30; g <= (end - 1) >> 30; g++) top[g] = g << 30 | 0x60000000000781;     // the disk, read only
+    for (uint64_t g = at >> 30; g <= (end - 1) >> 30; g++) top[g] = g << 30 | 0x60000000000781;     // read only
     invalidate(TABLES, TABLES_END);
-    REC->disk_crc = cached_crc(at, end, TABLES);
+    return cached_crc(at, end, TABLES);
+}
+
+// XNU has no way to notice a broken page of its disk.
+static int check_disk(const struct payload *p)
+{
+    uint64_t from = sysreg(cntvct_el0);
+    if (p->disk + p->disk_size > p->high) return 0;
+    REC->disk_crc = checksum(p->disk, p->disk_size);
     REC->disk_ticks = sysreg(cntvct_el0) - from;
     return REC->disk_crc == p->disk_crc;
+}
+
+// Linux may leave a newer XNU at NEXT (load-disk): used once, instead of the one in the boot image.
+const struct payload *xnu_next(const struct payload *own)
+{
+    volatile uint64_t *n = (volatile uint64_t *)NEXT;
+    if (n[0] != NEXT_MAGIC) return own;
+    n[0] = 0;
+    kick();
+    return n[1] < 0x4000000 && checksum(NEXT + 64, n[1]) == n[2] ? (const struct payload *)(NEXT + 64) : 0;
 }
 
 uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen)

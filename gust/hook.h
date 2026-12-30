@@ -22,6 +22,7 @@ struct payload;
 uintptr_t gust_display(const void *dt, size_t size);
 void xnu_collect(void);
 uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen);
+const struct payload *xnu_next(const struct payload *own);
 int xnu_running(void);
 void reset(void) __attribute__((noreturn));
 uint32_t cached_crc(uint64_t at, uint64_t end, uint64_t tables) __attribute__((visibility("hidden")));

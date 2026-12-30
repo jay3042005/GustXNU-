@@ -29,3 +29,7 @@ static long now(void)       // milliseconds
     call(116, (long)&t, 0, 0, 0, 0, 0);
     return t.sec * 1000 + t.usec / 1000;
 }
+
+// The kernel leaves the stack on any 8 bytes; the CPU wants 16 and kills the program otherwise (the emulator does not check).
+void begin(u64 stack) __attribute__((used));
+__asm__(".globl _start\n.p2align 2\n_start:\n mov x0, sp\n and sp, x0, #0xfffffffffffffff0\n b _begin\n");

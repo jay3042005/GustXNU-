@@ -23,8 +23,16 @@ with tempfile.TemporaryDirectory() as t:
     def entry(name, mode, data):
         h = b"070701" + b"".join(b"%08x" % v for v in (1, mode, 0, 0, 1, 0, len(data), 0, 0, 0, 0, len(name) + 1, 0)) + name + b"\0"
         return h + bytes(-len(h) % 4) + data + bytes(-len(data) % 4)
-    initrd = entry(b"init", 0o100755, (s.OUT / "load-disk-test").read_bytes()) + entry(b"disk", 0o100644, disk) + entry(b"TRAILER!!!", 0, b"")
-    (t / "initrd").write_bytes(initrd)
+    linux_plain = linux
+    right = (len(disk), zlib.crc32(disk))
+    wrong = (right[0], right[1] ^ 1)
+    hook = (s.OUT / "hook-test.bin").read_bytes()
+    newer = lambda: pack.next_xnu(pack.hook_image(linux_plain, hook, kernel, "virt", big_disk=wrong)[0], kernel, "virt", big_disk=right)
+    def initrd_of(more):
+        files = [(b"init", 0o100755, (s.OUT / "load-disk-test").read_bytes()), (b"disk", 0o100644, disk)] + ([(b"next", 0o100644, more)] if more else [])
+        b = b"".join(entry(*f) for f in files) + entry(b"TRAILER!!!", 0, b"")
+        return b + bytes((96 << 20) - len(b))
+    initrd = bytes(96 << 20)
     # the emulated machine's own device tree for Linux, with the firmware's range as on the phone
     sh("qemu-system-aarch64", "-M", f"virt,gic-version=3,dumpdtb={t}/v.dtb", "-cpu", "cortex-a55", "-m", "6G", "-nic", "none", "-display", "none", stderr=subprocess.DEVNULL)
     dts = sh("dtc", "-q", "-I", "dtb", "-O", "dts", t / "v.dtb", capture_output=True, text=True).stdout
@@ -66,19 +74,19 @@ ldr x9, ={s.KERNEL:#x}
 br x9""", s.START)
     regs = bytearray(4096)
     for at, v in ((0x2c, 9), (0x30, 0x010021ff), (0x38, 1600 << 16 | 720), (0x44, 2944), (0xf40, s.FB)): struct.pack_into("<I", regs, at, v)
-    hook = (s.OUT / "hook-test.bin").read_bytes()
     (t / "vdtb").write_bytes(vdtb)
     more = ("-m", "6G", "-device", f"loader,file={t}/initrd,addr={INITRD:#x},force-raw=on", "-device", f"loader,file={t}/vdtb,addr={VDTB:#x},force-raw=on")
-    right = (len(disk), zlib.crc32(disk))
-    for name, big in (("disk through a restart", right), ("one bit wrong", (right[0], right[1] ^ 1))):
+    broken = bytearray(new := newer())
+    broken[5 << 20] ^= 1
+    for name, big, more_xnu, want in (("disk through a restart", right, None, 0), ("one bit wrong", wrong, None, 0xbad6),
+                                      ("newer XNU from memory", wrong, new, 0), ("newer XNU, one bit wrong", right, bytes(broken), 0xbad7)):
+        (t / "initrd").write_bytes(initrd_of(more_xnu))
         image, *_ = pack.hook_image(linux, hook, kernel, "virt", big_disk=big)
-        assert len(image) < 0x4400000
         def watch(i, fb, say):
             r = [int(v, 16) for v in re.findall(r"0x[0-9a-f]{16}", say(f"xp /34gx {s.REC:#x}"))]
             return r[21] == 2 or r[2] >> 8 == 0xba
         _, (rec, log) = s.run(image, dtb, bytes(regs), 120, [(s.REC, 240), (s.REC + 0x1000, 0xe000)], name, watch, more, lk)
         r, v = s.record(rec)[0], struct.unpack("<9Q", rec[168:240])
-        print(f"{name}: result {r['result']:#x}, state {v[0]}, checksum {v[7]:#x} (sent {right[1]:#x}), {v[8] / 62500000:.2f} s")
-        assert v[7] == right[1]
-        if big == right: assert v[0] == 2 and b"programs of iOS" in log and b"0 of 6 ended well" in log
-        else: assert r["result"] == 0xbad6 and v[0] == 0
+        print(f"{name}: result {r['result']:#x}, state {v[0]}, checksum {v[7]:#x} (sent {right[1]:#x})", *re.findall(rb"stack off by \d+", log))
+        assert r["result"] == want and v[0] == (0 if want else 2)
+        if not want: assert v[7] == right[1] and b"0 of 6 ended well" in log

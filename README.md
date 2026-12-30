@@ -2,7 +2,7 @@
 
 Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`gust`, MediaTek MT6768).
 
-**XNU starts on this phone, on one core, and runs a first program of ours. There is no iOS on it and nothing to install.** Both first ran on 2026-12-30: [XNU alone](xnu-phone.log), [with the program](first-phone.log).
+**XNU starts on this phone, on one core, and runs unchanged command-line programs of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log).
 
 | Step | State |
 |---|---|
@@ -13,8 +13,8 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | XNU `8796.121.2` (iOS 16.5) built, with a loader for this phone | starts in QEMU, stops at the missing root disk |
 | XNU's boot text on the phone | works, 2026-12-30: 0.65 s to the missing root disk, then back to Linux by itself |
 | A first program on top of it | works on the phone, 2026-12-30: 15 s, then back to Linux by itself |
-| Command-line programs of iOS 16.5 | run in QEMU with Apple's shared library, not on the phone yet |
-| iOS on top of it | not yet |
+| Command-line programs of iOS 16.5 | **work on the phone**, 2026-12-30: 6 of 6, with Apple's shared library, from a 967 MB disk in memory |
+| Home screen, graphics, touch, storage | not yet |
 
 <img src="first-qemu.png" width="300" alt="XNU's boot text, here in the emulator, then the first program counting seconds">
 

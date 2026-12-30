@@ -112,7 +112,22 @@ On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) 
   It reads the disk with the MMU and cache on for that loop: with them off each read goes to the memory alone.
 - `disk-test.py` runs all of it in QEMU with Debian's kernel, a disk of 70 MB, and one with a wrong checksum. That kernel has the phone's device
   tree built in and ignores any other; the test replaces it in its copy.
-- **Not run on the phone yet:** kexec with eight cores and this phone's drivers, the check on its real cache.
+- On the phone, 2026-12-30: kexec with eight cores works, the check of 967 MB takes 0.35 s, and nothing was damaged in two of two runs.
+- `load-disk DISK XNU` also brings a newer XNU (`pack.py --next FLASHED.img OUT KERNEL DISK`), used once instead of the one in the boot image. So a new
+  kernel or disk needs no flashing, only a new loader does. Works in QEMU; not used on the phone yet.
+
+### Programs of iOS 16.5 on the phone
+
+2026-12-30, `ios-phone.log`: a version program with CoreFoundation ("iPhone OS 16.5 20F66"), `df`, `mount`, `vm_stat`, `ps`, `ioreg`. All ended with 0, in
+1.1 s together, then Linux came back by itself.
+
+- The first try ended in SIGBUS in process 1. XNU puts the stack of a new program on 8 bytes; the CPU wants 16 when it is used. Apple's programs align
+  it at their start, ours did not. **QEMU does not check this.** `first` had been lucky (off by 0), `run` was off by 8. Fixed in `sys.h`.
+
+### Fastboot without buttons
+
+The phone's device tree has the switch (`toprgu`, `syscon-reboot-mode`): the low 4 bits of 0x10007024, 3 = fastboot. Set through `/dev/mem`, then a normal
+restart. Used on the phone: fastboot after 24 s. The bootloader clears it.
 - Read with a small kernel module, because this kernel has no /proc/kcore and /dev/mem refuses normal memory.
 
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
