@@ -61,14 +61,15 @@ def nvram():
 
 q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
 
-def tree(m, low, high, panic_log, disks):
+def tree(m, low, high, panic_log, disks, file_map):
     f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
     return Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
                                 ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
         Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(low)), ("dram-size", q(high - low)),
                         ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
                         ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
-                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map", [(name, q(*disk)) for name, disk in zip(("RAMDisk", "RAMDisk1"), disks)])]),
+                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())] + ([("gust-disk", file_map)] if file_map else []),
+                       [Tree("memory-map", [(name, q(*disk)) for name, disk in disks.items()])]),
         Tree("defaults", [("kern.vm_compressor", 2)]),
         Tree("product"),
         Tree("options"),
@@ -112,10 +113,11 @@ def patch(segments, sym, returns_to, slide):
     struct.pack_into("<3Q", data, o + 8, returns_to, 0, slide % 2**64)
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
-def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None):
-    """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK; it is the root then, and disk is md1."""
+def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None, file_map=b""):
+    """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK; it is the root then, and disk is md1.
+    file_map: where a disk lies on the eMMC (disk-map.py). It is the root with emmc_root=1 in args, and disk is md1."""
     m = MACHINES[machine]
-    low, high = MEMORY["big" if big_disk else "small"]
+    low, high = MEMORY["big" if big_disk or file_map else "small"]
     slide = low - VIRT
     segments, sym, entry = macho(kernel)
     up = lambda n: (n + PAGE - 1) & -PAGE
@@ -124,12 +126,12 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None):
     disk_at = panic_log + 0x80000
     disk += bytes(-len(disk) % PAGE)
     dt_at = disk_at + len(disk)
-    disks = [(disk_at, len(disk))] if disk else []
+    disks = {"RAMDisk1" if big_disk or "emmc_root=1" in args else "RAMDisk": (disk_at, len(disk))} if disk else {}
     if big_disk:
         assert dt_at <= BIG_DISK
         dt_at = BIG_DISK + up(big_disk[0])
-        disks.insert(0, (BIG_DISK, up(big_disk[0])))
-    dt = tree(m, low, high, panic_log, disks)
+        disks["RAMDisk"] = (BIG_DISK, up(big_disk[0]))
+    dt = tree(m, low, high, panic_log, disks, file_map)
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
     ba = struct.pack("<HH4x4Q", 2, 2, VIRT, low, high - low, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)

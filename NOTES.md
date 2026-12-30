@@ -152,6 +152,20 @@ QEMU; on the phone its result is in the part of the log that is cut out.
   alignment fault (ESR 0x96000021); QEMU does not show it. The fault handler reset the phone, the next start tried the same copy, and so on. Now the copy
   is aligned, a fault there is noted once (reason 0xfa) and Linux starts. Way out of such a loop: Volume Down + Power, flash `boot_a`.
 
+### The root disk on the eMMC
+
+2026-12-30, `storage-phone.log`: the Merlinx port's whole system image, 2.5 GB, started from the eMMC. `init`: 36 checks, 0 failed, `svc_test`: 0 failed, 120 s,
+2.9 GB of memory free. Then Linux came back by itself.
+
+- The disk is an ordinary file on Debian's ext4, `/var/lib/gustxnu/system.apfs`, made unchangeable (`chattr +i`). No partition was changed. `disk-map.py` turns
+  `filefrag` into a list of its pieces; XNU gets it in its device tree (`gust-disk`). **A new file needs a new list.** Debian read the same blocks from
+  the raw device first: the SHA-256 is the file's.
+- `emmc.c` replaces the port's driver, which can write and searches the partition table. Ours has three commands: read one, read several, stop. Outside of the
+  file it reads nothing. `emmc-test.c` checks this against a controller made of code.
+- MSDC0 at 0x11230000, as the bootloader leaves it, PIO: 256 MB in 17.9 s (14 MB/s), checksum right, no errors. DMA would be faster.
+- `pack.py --next FLASHED.img OUT KERNEL DISK SECONDS --map MAP check|root`, then `load-disk - OUT` and `systemctl kexec`. No flashing.
+- Not tested in the emulator: it has no such controller. Only the refusal of a wrong list was.
+
 ### Fastboot without buttons
 
 The phone's device tree has the switch (`toprgu`, `syscon-reboot-mode`): the low 4 bits of 0x10007024, 3 = fastboot. Set through `/dev/mem`, then a normal

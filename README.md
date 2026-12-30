@@ -2,7 +2,7 @@
 
 Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`gust`, MediaTek MT6768).
 
-**XNU starts on this phone, on all eight cores, and runs Apple's own `launchd` with the first background services of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log), [launchd](launchd-phone.log).
+**XNU starts on this phone, on all eight cores, and runs Apple's own `launchd` with the first background services of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log), [launchd](launchd-phone.log), [the whole system image from the storage](storage-phone.log).
 
 | Step | State |
 |---|---|
@@ -16,7 +16,8 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | Command-line programs of iOS 16.5 | **work on the phone**, 2026-12-30: 6 of 6, with Apple's shared library, from a 967 MB disk in memory |
 | All eight cores, and longer than the watchdog's 30 s | works on the phone, 2026-12-30: 75 s, then back to Linux by itself |
 | Apple's `launchd` with `logd`, `notifyd`, `cfprefsd`, `distnoted` | **works on the phone**, 2026-12-30: 45 s, then back to Linux by itself |
-| Home screen, graphics, touch, storage | not yet |
+| The 2.5 GB system image, read from the phone's storage | **works on the phone**, 2026-12-30: 120 s. Read only, a file beside Linux, no new partition |
+| Home screen, graphics, touch, saving data | not yet |
 
 <img src="first-qemu.png" width="300" alt="XNU's boot text, here in the emulator, then the first program counting seconds">
 
@@ -33,6 +34,8 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | [`gust/run.c`](gust/run.c), [`gust/version.c`](gust/version.c) | Run programs of iOS 16.5 one after the other; ask Apple's libraries for the version |
 | [`gust/ios-image.py`](gust/ios-image.py), [`gust/ios-test.py`](gust/ios-test.py) | Make their root disk from your own download; start it in the emulator |
 | [`gust/load-disk.c`](gust/load-disk.c), [`gust/disk-test.py`](gust/disk-test.py) | On the phone: put that disk into memory for the loader; test of the whole way |
+| [`gust/emmc.c`](gust/emmc.c), [`gust/emmc-read.h`](gust/emmc-read.h), [`gust/emmc-test.c`](gust/emmc-test.c) | The root disk from the eMMC, without any way to write; its test |
+| [`gust/disk-map.py`](gust/disk-map.py) | Tells XNU where that file lies |
 | [`gust/pack.py`](gust/pack.py) | Puts the hook, and XNU, into a boot image that already works |
 | [`gust/replay.c`](gust/replay.c), [`gust/system-test.py`](gust/system-test.py) | Tests, without a phone |
 
@@ -48,7 +51,7 @@ LIBFDT=/path/to/linux/scripts/dtc/libfdt LIVE_DTB=/path/to/fdt bash gust/build.s
 The kernel, with `clang lld llvm m4 autoconf automake flex bison libncurses-dev uuid-dev`, [Theos' toolchain](https://github.com/L1ghtmann/llvm-project/releases) in `~/theos/toolchain` and [`iPhoneOS16.5.sdk`](https://github.com/theos/sdks) in `~/theos/sdks`. Do not run that project's installer, it is for another phone:
 
 ```sh
-cd upstream/IOS-for-Merlinx && xnu/apply.sh && patch -d xnu-src/xnu-8796.121.2 -p1 < ../../gust/xnu.patch && xnu-deps/setup.sh && ./xnu-build.sh -j$(nproc) -k
+cd upstream/IOS-for-Merlinx && xnu/apply.sh && patch -d xnu-src/xnu-8796.121.2 -p1 < ../../gust/xnu.patch && cp ../../gust/emmc.c xnu-src/xnu-8796.121.2/bsd/dev/redwood_emmc.c && cp ../../gust/emmc-read.h xnu-src/xnu-8796.121.2/bsd/dev/ && xnu-deps/setup.sh && ./xnu-build.sh -j$(nproc) -k
 ```
 
 `XNU_KERNEL=…/mach.development.bcm2837` in front of `gust/build.sh` then tests the whole way: asked for, XNU, reset, Linux.

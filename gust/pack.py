@@ -7,7 +7,8 @@ A Mach-O kernel after OUT goes behind the hook: XNU, which then starts once when
 A file after that is XNU's root disk, carried along. "--big DISK" instead: only its checksum; load-disk brings it into memory.
 "--next FLASHED.img OUT KERNEL DISK": a new XNU for load-disk, without flashing. With SECONDS after DISK: a small one
 that the file carries itself, eight cores, and the watchdog is fed. With BIG after SECONDS: BIG is the root disk that
-load-disk brings, DISK the second one (md1).
+load-disk brings, DISK the second one (md1). With "--map MAP check" or "--map MAP root" at the end: a disk on the eMMC
+(disk-map.py), only read and compared, or the root disk, with DISK as md1.
 """
 import gzip, struct, sys, zlib
 import xnu
@@ -54,10 +55,14 @@ QUIET = {"args": xnu.ARGS.replace(" systrace=1", "")}
 def main():
     args = sys.argv[1:]
     if args[0] == "--next":
+        file_map, use = b"", ""
+        if "--map" in args: file_map, use, args = open(args[-2], "rb").read(), args[-1], args[:-3]
+        assert use in ("", "check", "root")
         _, flashed, dst, kernel, disk, *seconds = args
         b = open(flashed, "rb").read()
         image = gzip.decompress(b[2048:2048 + struct.unpack_from("<I", b, 8)[0]])
         how = {"disk": open(disk, "rb").read(), "args": xnu.LONG + seconds[0]} if seconds else {"big_disk": xnu.disk_id(disk), **QUIET}
+        if use: how.update(file_map=file_map, args=how["args"] + f" emmc_{use}=1")
         if len(seconds) > 1: how["big_disk"] = xnu.disk_id(seconds[1])
         return open(dst, "wb").write(next_xnu(image, open(kernel, "rb").read(), **how))
     boot = args[0] == "--boot"
