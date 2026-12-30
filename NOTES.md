@@ -33,8 +33,22 @@ QEMU cannot show the real display registers, GenieZone or the bootloader's watch
 
 **On the phone, 2026-12-30, one start:** the text was visible, then Debian started; its USB devices appeared about 19 s after
 the restart command. So code at the bootloader's entry can read the device tree and OVL0 and write the framebuffer, layer 3 does not
-hide the text, and a pause of up to 3 s does not trip a watchdog. The record has not been read, so the exception level,
-register values and the exact pause are still unknown.
+hide the text, and a pause of up to 3 s does not trip a watchdog.
+
+The record of that start, read from Linux through `/dev/mem`:
+
+| Value | Read | Meaning |
+|---|---|---|
+| Exception level | 1 | EL1; no exception happened |
+| SCTLR_EL1 | 0x30d00800 | MMU, data and instruction caches off |
+| CNTFRQ / CNTVCT at entry | 13 MHz / 0x7e32e93 | the counter was at 10.2 s; probe and pause took 3.16 s |
+| OVL0 +0x2c | 0x9 | layers 0 and 3 on |
+| Layer 0 | con 0x21ff, 720x1600, pitch 2944, 0x7e54c000 | the buffer the probe drew in |
+| Layer 3 | con 0x21ff, 720x1600, pitch 2880, 0x7e0ce000 | does not hide the text |
+| TOPRGU mode / length | 0x7d / 0xf000 | **watchdog already on, 30 s** [LIKELY, by the Linux driver's units] |
+
+So an XNU that hangs should be reset by the watchdog, and one that lives longer has to service it. A reset starts `boot_a` again.
+The bus did not block EL1 from reading OVL0 or TOPRGU.
 
 ## Answer
 
