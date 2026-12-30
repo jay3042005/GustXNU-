@@ -16,8 +16,8 @@ ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15 systrace=1"
 # Eight cores, all alike to the scheduler, and the phone's watchdog fed every 10 s, so without its limit of 30 s.
 LONG = "debug=0x8 serial=0 -v cpus=8 small_cores=0 rd=md0 toprgu=0x10007000 loader_return_after="
 
-# The same with iOS drawing on the screen instead of the kernel's text. All cores from the start, and the date.
-HOME = "debug=0x8 serial=0 cpus=8 small_cores=0 small_cores_after=0 rd=md0 toprgu=0x10007000 fbscale=2 fbfit=1 fb_threads=4 aks_keys=1 epoch={} loader_return_after="
+# The same with iOS drawing on the screen instead of the kernel's text. All cores from the start, the date, touch and buttons.
+HOME = "debug=0x8 serial=0 cpus=8 small_cores=0 small_cores_after=0 rd=md0 toprgu=0x10007000 fbscale=2 fbfit=1 fb_threads=4 aks_keys=1 touchscreen=3 buttons=2 epoch={} loader_return_after="
 
 def macho(data):
     magic, _, _, _, count, _, _, _ = struct.unpack_from("<8I", data)
@@ -90,14 +90,15 @@ def iphone(root):
 
 q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
 
-def tree(m, low, high, panic_log, disks, file_map, home):
+def tree(m, low, high, panic_log, disks, file_map, home, touch):
     f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
     root = Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
                                 ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
         Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(low)), ("dram-size", q(high - low)),
                         ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
                         ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
-                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())] + ([("gust-disk", file_map)] if file_map else []),
+                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())] + ([("gust-disk", file_map)] if file_map else [])
+                       + ([("gust-touch", q(*touch))] if touch else []),
                        [Tree("memory-map", [(name, q(*disk)) for name, disk in disks.items()])]),
         Tree("defaults", [("kern.vm_compressor", 2)]),
         Tree("product"),
@@ -125,8 +126,8 @@ def patch(segments, sym, returns_to, slide):
     RET = 0xd65f03c0
     # No serial port is wired up. Its driver would wait for a flag that never comes, at every character.
     for name in ("_mt6577_uart_putc", "_mt6577_uart_puts", "_vmapple_uart_init"): put(name, RET)
-    # With a root disk these two start drivers of other phones, USB among them; it would write to this phone's USB block.
-    for name in ("_redwood_input_init", "_redwood_audio_init"): put(name, RET)
+    # Drivers of other phones.
+    put("_redwood_audio_init", RET)
     put("_vmapple_uart_transmit_ready", 0x52800020, RET)
     put("_vmapple_uart_receive_ready", 0x52800000, RET)
     put("_vmapple_uart_transmit_data", RET)
@@ -143,9 +144,10 @@ def patch(segments, sym, returns_to, slide):
     struct.pack_into("<3Q", data, o + 8, returns_to, 0, slide % 2**64)
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
-def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None, file_map=b"", more=0):
+def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None, file_map=b"", more=0, touch=b""):
     """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK; it is the root then, and disk is md1.
     file_map: where a disk lies on the eMMC (disk-map.py). It is the root with emmc_root=1 in args, and disk is md1.
+    touch: the touch screen's firmware.
     more: memory beyond the phone's, for the emulator, where the big disk takes some."""
     m = MACHINES[machine]
     low, high = MEMORY["big" if big_disk or file_map else "small"]
@@ -157,13 +159,14 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None, fil
     panic_log = up(max(to + room for to, room, _ in parts))
     disk_at = panic_log + 0x80000
     disk += bytes(-len(disk) % PAGE)
-    dt_at = disk_at + len(disk)
+    touch_at = disk_at + len(disk)
+    dt_at = touch_at + up(len(touch))
     disks = {"RAMDisk1" if big_disk or "emmc_root=1" in args else "RAMDisk": (disk_at, len(disk))} if disk else {}
     if big_disk:
         assert dt_at <= BIG_DISK
         dt_at = BIG_DISK + up(big_disk[0])
         disks["RAMDisk"] = (BIG_DISK, up(big_disk[0]))
-    dt = tree(m, low, high, panic_log, disks, file_map, "-v" not in args.split())
+    dt = tree(m, low, high, panic_log, disks, file_map, "-v" not in args.split(), (touch_at, len(touch)) if touch else None)
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
     ba = struct.pack("<HH4x4Q", 2, 2, VIRT, low, high - low, top) + struct.pack("<6Q", 0, "-v" not in args.split(), 2944, 720, 1600, 32)
@@ -172,6 +175,7 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None, fil
     assert len(args) < 608 and dt.count(b"SEEDSEED" * 8) == 1
     parts += [(panic_log, 0x80000, b""), (dt_at, up(len(dt)), dt), (ba_at, PAGE, ba)]
     if disk: parts.append((disk_at, len(disk), disk))
+    if touch: parts.append((touch_at, up(len(touch)), touch))
     parts.sort()
     assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= low and top <= high
     head = struct.pack("<8s13Q", b"XNUPAYL1", entry + slide, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], low, high,

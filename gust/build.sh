@@ -24,6 +24,7 @@ hook() {
     aarch64-linux-gnu-objcopy -O binary "out/$1.elf" "out/$1.bin"
 }
 gcc -O2 -Wall -Wextra -Werror emmc-test.c -o out/emmc-test && out/emmc-test
+gcc -O2 -Wall -Wextra -Werror touch-test.c -o out/touch-test && out/touch-test
 hook hook
 aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static load-disk.c -o out/load-disk
 aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static -DPSCI_HVC load-disk.c -o out/load-disk-test

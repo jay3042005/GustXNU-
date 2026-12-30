@@ -191,6 +191,22 @@ SHA-256 was the same afterwards, no storage errors, 37 °C.
 - The emulator never got past the Apple logo in 240 s, there it is only slow. The phone is the better test for this.
 - Slow start: the eMMC is read by the processor at 14 MB/s and about 1.4 GB of files end up in memory.
 
+### Touch and buttons
+
+Work on the phone since 2026-12-30, confirmed by its owner. `gust/touch.c` takes the place of the port's `redwood_nvt.c`; the pins are
+the same as on the Redmi Note 9 (GPIO 32 to 35, 92, 1), the chip (NT36528) and its firmware are not.
+
+- The firmware (`novatek_ts_hdl_fw.bin` from the phone's vendor partition, not in the repository) comes with the payload, `/chosen/gust-touch`
+  says where it is. The upload takes 1.9 s with the pins moved by hand, then the chip reports state 0xa0.
+- A packet is 65 bytes, sum 0, about 180 a second while a finger is down. GPIO 1 is high for 1.2 ms. Read then, 333 of 333 were good. In iOS 6566 of 6566
+  in 10 minutes. Read at another time it is what is left over, shifted by some bytes. That is why the first version, which asked for the screen's size, gave up.
+- With its interrupt masked by Linux the interrupt controller did not keep the edge (0 of 333). The driver looks at the pin every ms as well.
+- `gust/touch-read.h` also ran as a program in Debian through `/dev/mem`, with the Linux driver unbound (`spi0.0`): much faster than a restart each time.
+- Power button: the port's `redwood_mtkkeys.c` (`buttons=2`) only reads the keypad and one PMIC register. Its other half changes clocks and voltages
+  (`mtk_cpufreq`, `mali_mhz`) and is not asked for.
+- `redwood_input_init` now starts these two and nothing else; the port's other drivers in it are for parts of other phones.
+- Five fingers held for 1.5 s end the run.
+
 ## Answer
 
 Possible in principle: Apple's kernel is open source and several projects run it on the same chip, MT6768, with iOS 16.5

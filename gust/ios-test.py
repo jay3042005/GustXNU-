@@ -22,7 +22,7 @@ regs = bytearray(4096)
 for at, v in ((0x2c, 9), (0x30, 0x010021ff), (0x38, 1600 << 16 | 720), (0x44, 2944), (0xf40, s.FB)): struct.pack_into("<I", regs, at, v)
 args = xnu.ARGS.replace("loader_return_after=15", f"loader_return_after={seconds}").replace(" systrace=1", "")
 second = pathlib.Path(sys.argv[5]).read_bytes() if len(sys.argv) > 5 else b""
-if second: args = (xnu.HOME.format(int(time.time())) if "--home" in sys.argv else xnu.LONG).replace(" toprgu=0x10007000", "") + str(seconds)
+if second: args = (xnu.HOME.format(int(time.time())) if "--home" in sys.argv else xnu.LONG).replace(" toprgu=0x10007000", "").replace(" touchscreen=3 buttons=2", "") + str(seconds)
 more_memory = 0xa0000000 if second else 0
 image, *_ = pack.hook_image(s.FAKE, (s.OUT / "hook-test.bin").read_bytes(), kernel.read_bytes(), "virt", args=args, disk=second, big_disk=xnu.disk_id(disk), more=more_memory)
 last = [b""]
