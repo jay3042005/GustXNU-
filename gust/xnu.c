@@ -3,16 +3,18 @@
 #include <libfdt.h>
 
 struct payload {
-    uint64_t magic, entry, boot_args, video, seed, freq, low, high, log, log_len, count;
+    uint64_t magic, entry, boot_args, video, seed, freq, low, high, log, log_len, disk, disk_size, disk_crc, count;
     struct { uint64_t to, from, size, room; } part[];
 };
 #define PAYLOAD 0x314c594150554e58    // "XNUPAYL1"
 
 // What has to outlive the reset. The bootloader uses the pstore range itself, so the log waits here and
 // xnu_collect() moves it before Linux takes this memory.
-struct stash { uint64_t magic, state, reason, code, elr, far, size, started, ended, log, log_len; char text[]; };
+struct stash { uint64_t magic, state, reason, code, elr, far, size, started, ended, log, log_len, disk_crc, disk_ticks; char text[]; };
 #define ST ((volatile struct stash *)0x80200000)
 #define ST_END 0x80220000
+#define TABLES 0x80220000              // two pages, for check_disk()
+#define TABLES_END 0x80222000
 #define STASH 0x4853415453554e58      // "XNUSTASH"
 enum { NONE, STARTED, RETURNED };
 
@@ -90,15 +92,33 @@ static int is_free(const void *dt, uint64_t low, uint64_t high)
     return found;
 }
 
+// The disk went through a restart in memory. XNU has no way to notice a broken page.
+static int check_disk(const struct payload *p)
+{
+    volatile uint64_t *top = (volatile uint64_t *)TABLES, *low = top + 512;
+    uint64_t at = p->disk, end = at + p->disk_size, here = (uint64_t)cached_crc, from = sysreg(cntvct_el0);
+    if (at & 63 || p->disk_size & 63 || end > p->high || (here - 0x40000000) >> 30 || !(sysreg(id_aa64isar0_el1) >> 16 & 15)) return 0;
+    for (int i = 0; i < 1024; i++) top[i] = 0;
+    low[(here - 0x40000000) >> 21] = (here & -0x200000ull) | 0x785;                                       // this code, not cached
+    top[1] = (uint64_t)low | 3;
+    for (uint64_t g = at >> 30; g <= (end - 1) >> 30; g++) top[g] = g << 30 | 0x60000000000781;     // the disk, read only
+    invalidate(TABLES, TABLES_END);
+    REC->disk_crc = cached_crc(at, end, TABLES);
+    REC->disk_ticks = sysreg(cntvct_el0) - from;
+    return REC->disk_crc == p->disk_crc;
+}
+
 uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen)
 {
     if (p->magic != PAYLOAD) return 0xbad1;
     if (sysreg(CurrentEL) >> 2 != 1 || sysreg(sctlr_el1) & 5) return 0xbad2;
     if (sysreg(cntfrq_el0) != p->freq) return 0xbad3;
-    if (!is_free(dt, p->low, p->high) || !is_free(dt, (uint64_t)ST, ST_END)) return 0xbad4;
+    if (!is_free(dt, p->low, p->high) || !is_free(dt, (uint64_t)ST, TABLES_END)) return 0xbad4;
     for (uint64_t i = 0; i < p->count; i++)
         if (p->part[i].to < p->low || p->part[i].room > p->high - p->part[i].to || p->part[i].size > p->part[i].room) return 0xbad5;
 
+    kick();
+    if (p->disk_size && !check_disk(p)) return 0xbad6;
     kick();
     __asm__ volatile("msr sctlr_el1, %0; isb" :: "r"(sysreg(sctlr_el1) | 0x1000));     // instruction cache: the copy is slow
     for (uint64_t i = 0; i < p->count; i++) {
@@ -114,6 +134,8 @@ uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen)
     invalidate((uint64_t)ST, ST_END);
     ST->state = STARTED;
     ST->reason = ST->code = ST->elr = ST->far = ST->size = ST->ended = 0;
+    ST->disk_crc = REC->disk_crc;
+    ST->disk_ticks = REC->disk_ticks;
     ST->log = p->log;
     ST->log_len = p->log_len;
     ST->started = sysreg(cntvct_el0);
@@ -160,6 +182,8 @@ void xnu_collect(void)
     REC->xnu_code = ST->code;
     REC->xnu_elr = ST->elr;
     REC->xnu_far = ST->far;
+    REC->disk_crc = ST->disk_crc;
+    REC->disk_ticks = ST->disk_ticks;
     REC->xnu_ticks = ST->ended ? ST->ended - ST->started : 0;
     uint64_t size = ST->size <= REC_LOG_SIZE ? ST->size : 0;
     copy(REC_LOG, (uint64_t)ST->text, size);

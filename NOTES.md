@@ -106,6 +106,13 @@ On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) 
 - [LIKELY] The rest was reused by Linux itself, before or after the restart. The loader runs before Linux, so it should find more.
 - 0x100000000-0x140000000 held few of the pages: hardly tested.
 - So a checksum in the loader is a must: one wrong page is a broken disk.
+- What came of it: **`load-disk DISK` in Debian, then `systemctl kexec`.** Linux itself copies the disk to 0x106000000 after everything in it has
+  ended, and jumps to four instructions that restart the phone. Nothing has to be reserved and nothing runs after the copy.
+- The size and CRC-32 of the disk are in the boot image (`pack.py ... KERNEL --big DISK`). The loader refuses another disk (0xbad6) and Linux starts.
+  It reads the disk with the MMU and cache on for that loop: with them off each read goes to the memory alone.
+- `disk-test.py` runs all of it in QEMU with Debian's kernel, a disk of 70 MB, and one with a wrong checksum. That kernel has the phone's device
+  tree built in and ignores any other; the test replaces it in its copy.
+- **Not run on the phone yet:** kexec with eight cores and this phone's drivers, the check on its real cache.
 - Read with a small kernel module, because this kernel has no /proc/kcore and /dev/mem refuses normal memory.
 
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic

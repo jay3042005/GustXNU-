@@ -76,6 +76,63 @@ fault:
 6:  bl      hook_fault
     b       leave
 
+// cached_crc(at, end, tables): CRC-32 as zlib has it. With the MMU off every read goes to the memory by itself, too slow
+// for a gigabyte. So the MMU and the data cache are on for this loop; it only reads, and touches no stack.
+.arch_extension crc
+.global cached_crc
+cached_crc:
+    mrs     x9, sctlr_el1
+    mrs     x10, mair_el1
+    mrs     x11, tcr_el1
+    mrs     x12, ttbr0_el1
+    ldr     x13, =0x44ff            // 0: normal memory, cached. 1: not cached
+    msr     mair_el1, x13
+    ldr     x13, =0x200990019       // 39 bits, 4 KB pages, only TTBR0, 40-bit addresses
+    msr     tcr_el1, x13
+    msr     ttbr0_el1, x2
+    dsb     sy
+    isb
+    tlbi    vmalle1
+    ic      iallu
+    dsb     sy
+    isb
+    mov     x13, #0x1005            // MMU, data cache, instruction cache
+    orr     x13, x9, x13
+    bic     x13, x13, #(1 << 19)
+    msr     sctlr_el1, x13
+    isb
+    mov     w3, #-1
+1:  ldp     x4, x5, [x0]
+    ldp     x6, x7, [x0, #16]
+    ldp     x14, x15, [x0, #32]
+    ldp     x16, x17, [x0, #48]
+    prfm    pldl1strm, [x0, #512]
+    add     x0, x0, #64
+    crc32x  w3, w3, x4
+    crc32x  w3, w3, x5
+    crc32x  w3, w3, x6
+    crc32x  w3, w3, x7
+    crc32x  w3, w3, x14
+    crc32x  w3, w3, x15
+    crc32x  w3, w3, x16
+    crc32x  w3, w3, x17
+    cmp     x0, x1
+    b.lo    1b
+    dsb     sy
+    msr     sctlr_el1, x9
+    isb
+    msr     ttbr0_el1, x12
+    msr     tcr_el1, x11
+    msr     mair_el1, x10
+    isb
+    tlbi    vmalle1
+    ic      iallu
+    dsb     sy
+    isb
+    mvn     w0, w3
+    ret
+    .ltorg
+
 // start_xnu(entry, boot_args): EL1h, MMU and caches off, as the bootloader left them.
 .global start_xnu
 start_xnu:

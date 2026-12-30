@@ -29,6 +29,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | [`gust/first.c`](gust/first.c) | The first program: process 1, prints a greeting and counts seconds |
 | [`gust/run.c`](gust/run.c), [`gust/version.c`](gust/version.c) | Run programs of iOS 16.5 one after the other; ask Apple's libraries for the version |
 | [`gust/ios-image.py`](gust/ios-image.py), [`gust/ios-test.py`](gust/ios-test.py) | Make their root disk from your own download; start it in the emulator |
+| [`gust/load-disk.c`](gust/load-disk.c), [`gust/disk-test.py`](gust/disk-test.py) | On the phone: put that disk into memory for the loader; test of the whole way |
 | [`gust/pack.py`](gust/pack.py) | Puts the hook, and XNU, into a boot image that already works |
 | [`gust/replay.c`](gust/replay.c), [`gust/system-test.py`](gust/system-test.py) | Tests, without a phone |
 

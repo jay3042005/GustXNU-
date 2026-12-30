@@ -24,6 +24,8 @@ hook() {
     aarch64-linux-gnu-objcopy -O binary "out/$1.elf" "out/$1.bin"
 }
 hook hook
+aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static load-disk.c -o out/load-disk
+aarch64-linux-gnu-gcc -O2 -Wall -Wextra -static -DPSCI_HVC load-disk.c -o out/load-disk-test
 hook hook-test -DOVL_REGS=0x50000000 -DPSCI_HVC
 hook hook-fault -DOVL_REGS=0x0f000000
 # The programs: first is XNU's root disk by itself, run and version go on the disk of ios-image.py. Apple's format, so with Theos' tools and SDK.
@@ -36,3 +38,4 @@ if [ -n "${XNU_KERNEL:-}" ]; then (
     xnu-clang -arch arm64 -isysroot "$THEOS/sdks/iPhoneOS16.5.sdk" -Os -Wall -Wextra -Werror -framework CoreFoundation -o out/version version.c
 ); fi
 python3 system-test.py "$dtb" ${LINUX_IMAGE:+"$LINUX_IMAGE"} ${XNU_KERNEL:+"$XNU_KERNEL"}
+[ -z "${XNU_KERNEL:-}" ] || python3 disk-test.py "$dtb" "$LINUX_IMAGE" "$XNU_KERNEL"

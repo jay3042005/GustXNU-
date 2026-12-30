@@ -109,8 +109,8 @@ def patch(segments, sym, returns_to, slide):
     struct.pack_into("<3Q", data, o + 8, returns_to, 0, slide % 2**64)
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
-def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=0):
-    """disk: carried along. big_disk: the size of one that is already at BIG_DISK."""
+def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None):
+    """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK."""
     m = MACHINES[machine]
     low, high = MEMORY["big" if big_disk else "small"]
     slide = low - VIRT
@@ -124,7 +124,7 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=0):
     root = disk and (disk_at, len(disk))
     if big_disk:
         assert not disk and disk_at <= BIG_DISK
-        root, dt_at = (BIG_DISK, big_disk), BIG_DISK + up(big_disk)
+        root, dt_at = (BIG_DISK, up(big_disk[0])), BIG_DISK + up(big_disk[0])
     dt = tree(m, low, high, panic_log, root)
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
@@ -136,10 +136,17 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=0):
     if disk: parts.append((disk_at, len(disk), disk))
     parts.sort()
     assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= low and top <= high
-    head = struct.pack("<8s10Q", b"XNUPAYL1", entry + slide, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], low, high,
-                       sym["_loader_log"] + slide, sym["_loader_log_len"] + slide, len(parts))
+    head = struct.pack("<8s13Q", b"XNUPAYL1", entry + slide, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], low, high,
+                       sym["_loader_log"] + slide, sym["_loader_log_len"] + slide, BIG_DISK if big_disk else 0, *(big_disk or (0, 0)), len(parts))
     at, table, body = len(head) + 32 * len(parts), b"", b""
     for to, room, data in parts:
         table += q(to, at + len(body), len(data), room)
         body += data + bytes(-len(data) % 16)
     return head + table + body
+
+def disk_id(path):
+    import zlib
+    size = crc = 0
+    with open(path, "rb") as f:
+        while b := f.read(1 << 22): size, crc = size + len(b), zlib.crc32(b, crc)
+    return size, crc

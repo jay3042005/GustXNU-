@@ -4,7 +4,7 @@
 pack.py IMAGE HOOK OUT        a raw arm64 Image
 pack.py --boot BOOT HOOK OUT  a boot image (header v2, gzip kernel); everything but the kernel stays the same
 A Mach-O kernel after OUT goes behind the hook: XNU, which then starts once when Linux asks for it.
-A file after that is XNU's root disk.
+A file after that is XNU's root disk, carried along. "--big DISK" instead: only its checksum; load-disk brings it into memory.
 """
 import gzip, struct, sys
 import xnu
@@ -42,10 +42,12 @@ def main():
     args = sys.argv[1:]
     boot = args[0] == "--boot"
     src, hook, dst, *more = args[boot:]
+    big = None
+    if "--big" in more: big, more = xnu.disk_id(more[-1]), more[:-2]
     kernel, disk = ([open(f, "rb").read() for f in more] + [None, b""][len(more):])
     src, hook = open(src, "rb").read(), open(hook, "rb").read()
     if not boot:
-        out, word, at, entry = hook_image(src, hook, kernel, disk=disk)
+        out, word, at, entry = hook_image(src, hook, kernel, disk=disk, big_disk=big, **({"args": xnu.ARGS.replace(" systrace=1", "")} if big else {}))
     else:
         page = 2048
         up = lambda n: (n + page - 1) // page * page
@@ -55,7 +57,7 @@ def main():
         ds, = struct.unpack_from("<I", src, 1648)
         rest = page + up(ks)
         old = gzip.decompress(src[page:page + ks])
-        new, word, at, entry = hook_image(old, hook, kernel, disk=disk)
+        new, word, at, entry = hook_image(old, hook, kernel, disk=disk, big_disk=big, **({"args": xnu.ARGS.replace(" systrace=1", "")} if big else {}))
         assert new[:word] + old[word:word + 4] + new[word + 4:len(old)] == old
         kernel = gzip.compress(new, 9, mtime=0)
         header = bytearray(src[:page])

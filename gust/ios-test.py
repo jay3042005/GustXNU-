@@ -19,15 +19,15 @@ with open(disk, "rb") as src, open(ram, "wb") as dst:
 regs = bytearray(4096)
 for at, v in ((0x2c, 9), (0x30, 0x010021ff), (0x38, 1600 << 16 | 720), (0x44, 2944), (0xf40, s.FB)): struct.pack_into("<I", regs, at, v)
 args = xnu.ARGS.replace("loader_return_after=15", f"loader_return_after={seconds}").replace(" systrace=1", "")
-image, *_ = pack.hook_image(s.FAKE, (s.OUT / "hook-test.bin").read_bytes(), kernel.read_bytes(), "virt", args=args, big_disk=size)
+image, *_ = pack.hook_image(s.FAKE, (s.OUT / "hook-test.bin").read_bytes(), kernel.read_bytes(), "virt", args=args, big_disk=xnu.disk_id(disk))
 last = [b""]
 def watch(i, fb, say):
     if fb != last[0]: last[0] = fb; s.picture(fb, "ios.pgm")
     return "0x000000000000600d" in say(f"xp /2gx {s.SEEN + 64:#x}")
 more = ("-m", "6G", "-object", f"memory-backend-file,id=ram,size=6G,mem-path={ram},share=off", "-machine", "memory-backend=ram")
-_, (rec, log) = s.run(image, dtb.read_bytes(), bytes(regs), seconds + 60, [(s.REC, 224), (s.REC + 0x1000, 0xe000)], "ios", watch, more)
+_, (rec, log) = s.run(image, dtb.read_bytes(), bytes(regs), seconds + 60, [(s.REC, 240), (s.REC + 0x1000, 0xe000)], "ios", watch, more)
 v = struct.unpack("<7Q", rec[168:224])
 (s.OUT / "ios.log").write_bytes(log[:v[5]])
-print("result", hex(s.record(rec)[0]["result"]), "state", v[0], "log", v[5])
+print("disk", [hex(i) for i in struct.unpack("<2Q", rec[224:])], "result", hex(s.record(rec)[0]["result"]), "state", v[0], "log", v[5])
 print(log[:v[5]].decode(errors="replace").split("--- kernel message buffer")[0])
 ram.unlink()

@@ -9,6 +9,7 @@ struct record {
     uint64_t magic, stage, result, el, sctlr, freq, before, after, esr, elr, far;
     uint32_t ovl[16], wdt[4];
     uint64_t xnu_state, xnu_reason, xnu_code, xnu_elr, xnu_far, xnu_log, xnu_ticks;    // of the last XNU run
+    uint64_t disk_crc, disk_ticks;      // as found, and how long that took
 };
 #define REC ((volatile struct record *)0x4d0e0000)
 #define REC_LOG 0x4d0e1000          // that run's log: its start and its end
@@ -23,4 +24,5 @@ void xnu_collect(void);
 uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen);
 int xnu_running(void);
 void reset(void) __attribute__((noreturn));
+uint32_t cached_crc(uint64_t at, uint64_t end, uint64_t tables) __attribute__((visibility("hidden")));
 void start_xnu(uint64_t entry, uint64_t boot_args) __attribute__((noreturn));

@@ -66,12 +66,12 @@ str x10, [x9, #64]
 1: wfe
 b 1b""", 0)
 
-def run(image, dtb, regs, wait, dumps, name, watch=None, more=("-m", "4G")):
+def run(image, dtb, regs, wait, dumps, name, watch=None, more=("-m", "4G"), lk=LK):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
-        assert len(image) <= 0x3400000
+        assert len(image) <= (0x3400000 if lk is LK else 0x4400000)
         load = []
-        for i, (at, data) in enumerate([(FILE, image), (DTB, dtb), (START, LK), (OVL, regs)]):
+        for i, (at, data) in enumerate([(FILE, image), (DTB, dtb), (START, lk), (OVL, regs)]):
             (t / str(i)).write_bytes(data)
             load += ["-device", f"loader,file={t}/{i},addr={at:#x},force-raw=on"]
         q = subprocess.Popen(["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "cortex-a55", *more, "-display", "none",
