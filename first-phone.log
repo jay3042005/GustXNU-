@@ -1,0 +1,231 @@
+
+
+   #   #  #####  #      #       ###          ####    ###    ####   ####
+   #   #  #      #      #      #   #         #   #  #   #  #      #
+   #####  ####   #      #      #   #         ####   #   #   ###    ###
+   #   #  #      #      #      #   #         #   #  #   #      #      #
+   #   #  #####  #####  #####   ###          ####    ###   ####   ####
+
+   This is a program, not the kernel.
+   It runs on Apple's XNU, on a POCO C65.
+
+   process 1, user 0
+   Darwin 22.5.0, 992 MB
+
+   slept 1 times, the clock says 1006 ms
+   slept 2 times, the clock says 2015 ms
+   slept 3 times, the clock says 3024 ms
+   slept 4 times, the clock says 4033 ms
+   slept 5 times, the clock says 5042 ms
+   slept 6 times, the clock says 6051 ms
+   slept 7 times, the clock says 7060 ms
+   slept 8 times, the clock says 8069 ms
+   slept 9 times, the clock says 9078 ms
+   slept 10 times, the clock says 10087 ms
+   slept 11 times, the clock says 11096 ms
+   slept 12 times, the clock says 12105 ms
+   slept 13 times, the clock says 13114 ms
+   slept 14 times, the clock says 14122 ms
+
+--- loader_return_after expired ---
+
+--- kernel message buffer ---
+[   11.019416]:  vm_cache_geometry_colors: 4
+[   11.019426]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   11.019856]: kprintf initialized
+[   11.019868]: Serial mode specified: 00000000
+[   11.019975]: initialize_screen: b=7E54C000, w=000002D0, h=00000640, r=00000B80, d=00000000
+[   11.020018]: pe_arm_init_interrupts: args: 0xfffffff007afa720
+[   11.020027]: pe_arm_map_interrupt_controller: soc_phys:  0xc000000
+[   11.020036]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   11.020046]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   11.020128]: gic: v3, distributor 0xfffffff07cf04000, cpu 0's redistributor 0xfffffff07cf14000, virtual timer on PPI 27
+[   11.020180]: Darwin Kernel Version 22.5.0: Wed Dec 30 13:51:09 PST 2026; jay:xnu-8796.121.2[xnu-8796.121.2-dirty]/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   11.028954]: pmap_startup() init/release time: 7825 microsec
+[   11.028976]: pmap_startup() delayed init/release of 0 pages
+[   11.028992]: vm_page_bootstrap: 58897 free pages, 4591 wired pages, (up to 0 of which are delayed free)
+[   11.044921]: VM boostrap: 102 maps, 204 entries and 512 holes available
+[   11.044983]: Maximum number of VM swap files: 5
+[   11.045306]: zone_meta               : 0xfffffff002500000 - 0xfffffff003fd8000 (26M)
+[   11.045325]: gIOKitPageableFixed2    : 0xfffffff07e000000 - 0xfffffff084000000 (96M)
+[   11.045340]: compressor              : 0xfffffff084000000 - 0xfffffff0ea008000 (1632M)
+[   11.045354]: gIOKitPageableFixed3    : 0xfffffff0ea008000 - 0xfffffff0f0008000 (96M)
+[   11.045368]: gIOKitPageableFixed1    : 0xfffffff0f0008000 - 0xfffffff0f6008000 (96M)
+[   11.045381]: zones                   : 0xfffffff0f6008000 - 0xfffffff6f6008000 (24G)
+[   11.045395]: io_submap               : 0xfffffff6f6008000 - 0xfffffff6f6808000 (8M)
+[   11.045408]: gIOKitPageableFixed0    : 0xfffffff6f6808000 - 0xfffffff6fc808000 (96M)
+[   11.045422]: bsd_pageable            : 0xfffffff6fc808000 - 0xfffffff6fd150000 (9M)
+[   11.045436]: ipc_kernel_map          : 0xfffffff6fd150000 - 0xfffffff6ff150000 (32M)
+[   11.045449]: ipc_kernel_copy_map     : 0xfffffff6ff150000 - 0xfffffff6ff950000 (8M)
+[   11.045463]: mb                      : 0xfffffff6ff950000 - 0xfffffff703950000 (64M)
+[   11.045476]: kmem_data_range         : 0xfffffff703950000 - 0xfffffffaa2a38000 (14G)
+[   11.045490]: kmem_ptr_range_meta     : 0xfffffffaa2a38000 - 0xfffffffaa2b28000 (960K)
+[   11.045504]: kmem_ptr_range          : 0xfffffffaa2b28000 - 0xfffffffbe1468000 (5097M)
+[   11.045517]: kmem_sprayqtn_range     : 0xfffffffbe1468000 - 0xfffffffbfe278000 (462M)
+[   11.045531]: bufferhdr               : 0xfffffffbfe278000 - 0xfffffffbfe324000 (688K)
+[   11.045628]: kmem_large_ranges[1]    : 0 - 0 (0B)
+[   11.045640]: kmem_large_ranges[2]    : 0 - 0 (0B)
+[   11.045648]: kmem_large_ranges[3]    : 0 - 0 (0B)
+[   11.045660]: kmem_large_ranges[4]    : 0xfffffffbe4e2a000 - 0xfffffffbfe278000 (404M)
+[   11.045673]: kmem_large_ranges[5]    : 0xfffffff77776d000 - 0xfffffffaa2a38000 (12G)
+[   11.045707]: "vm_compressor_mode" is 2
+[   11.045800]: zone_init: pgzalloc  0xfffffff0f6008000:0xfffffff0f6744000 (7M) [231 slots]
+[   11.045835]: zone_init: map VM    0xfffffff0f6744000:0xfffffff1dcc94000 (3685M)
+[   11.045866]: zone_init: map RO    0xfffffff1dcc94000:0xfffffff229904000 (1228M)
+[   11.045897]: zone_init: map GEN0  0xfffffff229904000:0xfffffff30fe54000 (3685M)
+[   11.045927]: zone_init: map GEN1  0xfffffff30fe54000:0xfffffff3f63a4000 (3685M)
+[   11.045957]: zone_init: map GEN2  0xfffffff3f63a4000:0xfffffff4dc8f4000 (3685M)
+[   11.045987]: zone_init: map GEN3  0xfffffff4dc8f4000:0xfffffff5c2e44000 (3685M)
+[   11.046014]: zone_init: map DATA  0xfffffff5c2e44000:0xfffffff6f6008000 (4913M)
+[   11.046036]: zone_init: metadata  0xfffffff002510000:0xfffffff003d10000 (24M)
+[   11.046049]: zone_init: metabits  0xfffffff003d10000:0xfffffff003fc8000 (2784K)
+[   11.046059]: zone_init: extra     0:0 (0B)
+[   11.046664]: VM bootstrap done: 90 maps, 163 entries and 500 holes left
+[   11.053706]: IOKit IOMD setownership ENABLED
+[   11.053724]: ATM subsystem is initialized
+[   11.054724]: Log queues configured: slot count: 8, per-slot size: 32768, total size: 262144
+[   11.054742]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   11.054752]: OSLog stream verification: 0
+[   11.054787]: Long logs support configured: size: 16384
+[   11.054926]: Firehose configured: 16 chunks, 8 io pages
+[   11.054958]: Telemetry: Sampling all tasks once per 1 second
+[   11.054985]: Scheduler: Default of clutch
+[   11.054995]: Setting scheduler priority decay band limit 18
+[   11.055012]: standard timeslicing quantum is 10000 us
+[   11.055022]: standard background quantum is 2500 us
+[   11.055224]: mig_table_max_displ = 54 mach_kobj_count = 371
+[   11.055656]: BANK subsystem is initialized
+[   11.064045]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.064056]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.064079]: kdp_core zlib memory 0x8000
+[   11.064295]: Registered coredump handler for kernel
+[   11.064316]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[   11.064324]: Initializing serial KDP
+[   11.083951]: iBoot version: gust
+[   11.084043]: iBoot Stage 2 version: 
+[   11.092838]: IONVRAM.cpp:initImageFormat:1364 - NVRAM size is 8192 bytes
+[   11.093510]: IONVRAM.cpp:getNVRAMProperties:1176 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   11.094050]: IONVRAMCHRPHandler.cpp:unserializeImage:479 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[   11.095304]: ulock_initialize>thread_max=1536, ull_hash_buckets=512
+[   11.095815]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA
+[   11.096816]: calling mpo_policy_init for vnguard
+[   11.097016]: Security policy loaded: Guarded vnode policy (vnguard)
+[   11.097136]: calling mpo_policy_init for AMFI
+[   11.097373]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   11.097501]: calling mpo_policy_init for Sandbox
+[   11.097736]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   11.106095]: No POST boot-arg set.
+[   11.107869]: PMRD: PMTraceWorker 0x4b4e3ada1b26ed15
+[   11.108541]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   11.109956]: GenericARMPE: platform "gust"
+[   11.110145]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.110156]: [0]ml_processor_register>cpu_id 0xfffffff30fd59b40 cluster_id 0 cpu_number 0 is type 0
+[   11.110237]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   11.111000]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   11.111012]: bsd_init: calling kauth_init
+[   11.111119]: bsd_init: calling process_name
+[   11.111129]: bsd_init: calling get_bsdthread_info
+[   11.115353]: MAC Framework successfully initialized
+[   11.116151]: bsd_init: calling kauth_cred_create
+[   11.116161]: bsd_init: calling chgproccnt
+[   11.116168]: bsd_init: calling kmem_suballoc
+[   11.116198]: bsd_init: calling bsd_bufferinit
+[   11.121152]: using 1182 buffer headers and 1182 cluster IO buffer headers
+[   11.121236]: bsd_init: calling IOKitInitializeTime
+[   11.121338]: clock_initialize_calendar system does not have monotonic clock
+[   11.121349]: clock_initialize_calendar WARNING: UTC time is less then sys time, (0 s 0 u) UTC (11 s 121266 u) sys
+[   11.121360]: bsd_init: calling vfsinit
+[   11.126159]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   11.126171]: bsd_init: calling proc_uuid_policy_init()
+[   11.130782]: mcache: 1 CPU(s), 64 bytes CPU cache line size
+[   11.130792]: bsd_init: calling mbinit
+[   11.135625]: mbinit: done [64 MB total pool size, (42/21) split]
+[   11.135644]: bsd_init: calling knote_init
+[   11.135649]: bsd_init: calling eventhandler_init
+[   11.135655]: bsd_init: calling aio_init
+[   11.135796]: bsd_init: calling pshm_cache_init
+[   11.135804]: bsd_init: calling psem_cache_init
+[   11.135837]: bsd_init: calling nwk_wq_init
+[   11.135892]: bsd_init: calling dlil_init
+[   11.135908]: SK: netagent is enabled by default for this platform
+[   11.136527]: DLIL: running SUM16 self-tests ... PASSED
+[   11.141835]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   11.142151]: PMRD: power event 7 args 0x4b4e3ad934b1acc5 0x0
+[   11.142180]: PMRD: power event 7 args 0x4b4e3ad934b1c345 0x0
+[   11.142967]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   11.143021]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   11.143031]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[   11.151618]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   11.151631]: bsd_init: calling socketinit
+[   11.151660]: bsd_init: calling domaininit
+[   11.152739]: bsd_init: calling skywalk_init
+[   11.152833]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 81920], usr_buf_seg_size 16384
+[   11.156587]: Skywalk: running self-tests
+[   11.156594]: Skywalk: sk_copy64_8 ... PASSED
+[   11.156601]: Skywalk: sk_copy32_8 ... PASSED
+[   11.156608]: Skywalk: sk_copy64_16 ... PASSED
+[   11.156615]: Skywalk: sk_copy32_16 ... PASSED
+[   11.156621]: Skywalk: sk_copy64_20 ... PASSED
+[   11.156627]: Skywalk: sk_copy64_24 ... PASSED
+[   11.156634]: Skywalk: sk_copy64_32 ... PASSED
+[   11.156640]: Skywalk: sk_copy32_32 ... PASSED
+[   11.156647]: Skywalk: sk_copy64_40 ... PASSED
+[   11.156653]: Skywalk: sk_copy64_64x ... PASSED
+[   11.156659]: Skywalk: sk_copy64_32x ... PASSED
+[   11.156666]: Skywalk: sk_copy64_8x ... PASSED
+[   11.156672]: Skywalk: sk_copy64_4x ... PASSED
+[   11.156679]: Skywalk: sk_zero_16 ... PASSED
+[   11.156689]: Skywalk: sk_zero_32 ... PASSED
+[   11.156695]: Skywalk: sk_zero_48 ... PASSED
+[   11.156701]: Skywalk: sk_zero_128 ... PASSED
+[   11.156793]: Skywalk: memcmp mask ... PASSED
+[   11.159318]: bsd_init: calling memorystatus_freeze_init
+[   11.159325]: bsd_init: calling memorystatus_init
+[   11.159732]: bsd_init: calling sysctl_mib_init
+[   11.159742]: bsd_init: calling bsd_autoconf
+[   11.159747]: bsd_autoconf: calling kminit
+[   11.167350]: bsd_init: calling loopattach
+[   11.176752]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   11.176787]: bsd_init: calling ether_family_init
+[   11.177061]: bsd_init: calling net_init_run
+[   11.177811]: skip attaching fsw to lo0 using legacy TX modelReinit'd ND information for interface lo0
+[   11.179572]: bsd_init: calling inittodr
+[   11.179581]: bsd_init: calling setconf
+[   11.179903]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   11.179915]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[   11.179935]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   11.179959]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   11.179966]: PMRD: Force re-evaluating aggressiveness
+[   11.179975]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   11.180011]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   11.180022]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.180030]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[   11.180051]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.180059]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[   11.180077]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.180092]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0
+[   11.180100]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 60008)
+[   11.180125]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   11.180135]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.180151]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x60008
+[   11.180160]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.180399]: cpu_start() cpu: 0
+[   11.180728]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 720x1600 (2944 bytes per row)
+[   11.194399]: MiniFairPlay: the service is up
+[   11.280663]: !BSD
+[   11.289157]: Added memory device md0/rmd0 (01000000/0D000000) at FFFFFFF008398000 for 0000000000008000
+[   11.289189]: BSD root: md0, major 1, minor 0
+[   11.293354]: bsd_init: vfs_mountroot
+[   11.294496]: bsd_init: calling VFS_ROOT
+[   11.294525]: bsd_init: calling devfs_kernel_mount
+[   11.295451]: bsd_init: calling siginit
+[   11.295460]: bsd_init: calling bsd_utaskbootstrap
+[   11.295879]: bsd_init: calling mountroot_post_hook
+[   11.295887]: bsd_init: done
+[   11.295894]: vm_free_delayed_pages: initialized 0 free pages
+[   11.300480]: VM Swap Subsystem is ON
+[   11.304741]: No POST boot-arg set.
+[   11.304750]: bsd_init: bsd_do_post - doneload_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   11.314006]: load_init_program: attempting to load /sbin/launchd

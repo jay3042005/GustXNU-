@@ -1,6 +1,6 @@
 # iOS kernel (XNU) on the POCO C65
 
-Checked 2026-12-30. **XNU has started on the phone, up to the missing root disk. iOS has not.**
+Checked 2026-12-30. **XNU has started on the phone and run a program of ours. iOS has not.**
 Support claims for other phones are the projects' own.
 
 ## Gust display diagnostic (PC only)
@@ -68,7 +68,7 @@ Built 2026-12-30 in WSL from the Merlinx tree `efd7f1bb`, clang 18, in one minut
 - **On the phone, 2026-12-30, one start:** the text was seen on the screen; 0.648 s from the jump to the return, ended by the
   expected panic, no exception. GIC v3 at 0x0c000000, MMU, caches, scheduler, IOKit and BSD start came up on one core. The phone was
   back in Debian about 40 s after the restart command. Log: `xnu-phone.log`. The 15 s limit and the watchdog were not needed.
-- Not shown yet: running for longer, more than one core, any driver.
+- Not shown yet: more than one core, any driver of this phone's hardware.
 - QEMU cannot show: the real interrupt controller under GenieZone, cache effects, how slow the text console is here.
 
 ### The first program
@@ -81,7 +81,9 @@ shows any device that is not APFS as `/sbin/launchd`. `pack.py ... OUT KERNEL ou
   disassembly read, not run).
 - In QEMU: runs as process 1, 14 sleeps of one second, clock 0.9 % late in total, then the 15 s limit brings the loader back.
 - Its text is in the saved log: what a program writes to /dev/console goes there too.
-- **Not run on the phone yet.** New there: root mount, starting a program, EL0, 15 s of timer interrupts, the 15 s limit itself.
+- **On the phone, 2026-12-30, one run:** the same. Process 1, 14 sleeps, 14122 ms on the clock, no panic; the 15 s limit returned after
+  15.08 s and Debian was back 51 s after the restart command. Log: `first-phone.log`. So root mount, starting a program,
+  EL0, system calls, timer interrupts and the limit work on one core.
 
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
 "specified root memory device, md0, has not been configured" is the expected end.
