@@ -1,0 +1,6 @@
+# Like rc.jobs, for the home screen: later on, where the programs that wait for each other stand.
+/redwood/bin/svc_test
+sleep 90
+/redwood/bin/psgrep -cpu 5
+/redwood/bin/psgrep -stack lsd SpringBoard containermanager usermanagerd
+/bin/ps -A

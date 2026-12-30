@@ -2,7 +2,7 @@
 
 Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`gust`, MediaTek MT6768).
 
-**XNU starts on this phone, on all eight cores, and runs Apple's own `launchd` with the first background services of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log), [launchd](launchd-phone.log), [the whole system image from the storage](storage-phone.log).
+**The home screen of iOS 16.5 shows on this phone, on Apple's open source kernel. It cannot be used yet: no touch, nothing is saved, and there is nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log), [launchd](launchd-phone.log), [the whole system image from the storage](storage-phone.log).
 
 | Step | State |
 |---|---|
@@ -17,7 +17,8 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | All eight cores, and longer than the watchdog's 30 s | works on the phone, 2026-12-30: 75 s, then back to Linux by itself |
 | Apple's `launchd` with `logd`, `notifyd`, `cfprefsd`, `distnoted` | **works on the phone**, 2026-12-30: 45 s, then back to Linux by itself |
 | The 2.5 GB system image, read from the phone's storage | **works on the phone**, 2026-12-30: 120 s. Read only, a file beside Linux, no new partition |
-| Home screen, graphics, touch, saving data | not yet |
+| The home screen of iOS 16.5, drawn by the processor | **seen on the phone**, 2026-12-30: 5 minutes, then back to Linux by itself. First full picture after about 136 s |
+| Touch, graphics chip, saving data | not yet |
 
 <img src="first-qemu.png" width="300" alt="XNU's boot text, here in the emulator, then the first program counting seconds">
 
@@ -36,6 +37,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | [`gust/load-disk.c`](gust/load-disk.c), [`gust/disk-test.py`](gust/disk-test.py) | On the phone: put that disk into memory for the loader; test of the whole way |
 | [`gust/emmc.c`](gust/emmc.c), [`gust/emmc-read.h`](gust/emmc-read.h), [`gust/emmc-test.c`](gust/emmc-test.c) | The root disk from the eMMC, without any way to write; its test |
 | [`gust/disk-map.py`](gust/disk-map.py) | Tells XNU where that file lies |
+| [`gust/rc.jobs.home`](gust/rc.jobs.home) | What the home screen's test runs: shows which program waits for which |
 | [`gust/pack.py`](gust/pack.py) | Puts the hook, and XNU, into a boot image that already works |
 | [`gust/replay.c`](gust/replay.c), [`gust/system-test.py`](gust/system-test.py) | Tests, without a phone |
 

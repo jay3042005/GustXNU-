@@ -175,6 +175,22 @@ restart. Used on the phone: fastboot after 24 s. The bootloader clears it.
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
 "specified root memory device, md0, has not been configured" is the expected end.
 
+## The home screen, 2026-12-30
+
+Seen on the phone by its owner, with the system image on the eMMC, read only. `pack.py ... --map MAP root --home` makes it,
+`ios-test.py ... --home` runs the same in the emulator. The run was 300 s and Linux came back by itself; the image's
+SHA-256 was the same afterwards, no storage errors, 37 °C.
+
+- First full picture 136 s after the start, 10 to 15 frames/s by the driver's count, 5.5 ms for each in the driver.
+  The processor draws; `fb_flip` stays off.
+- 2.3 GB of memory still available at the end.
+- **What it hung on:** SpringBoard waited for `lsd`, and `lsd` for libMobileGestalt. That looks for an `IONetworkController`
+  with `local-mac-address` and gives up after a timeout, again for every question. With the iPhone X's identity in the
+  device tree (`iphone()` in `gust/xnu.py`: model, product, addresses) `lsd` went from 5 % to 56 % of a core.
+  All of it was added at once, so which property ended the wait was not singled out. Serial number and addresses are made up.
+- The emulator never got past the Apple logo in 240 s, there it is only slow. The phone is the better test for this.
+- Slow start: the eMMC is read by the processor at 14 MB/s and about 1.4 GB of files end up in memory.
+
 ## Answer
 
 Possible in principle: Apple's kernel is open source and several projects run it on the same chip, MT6768, with iOS 16.5
