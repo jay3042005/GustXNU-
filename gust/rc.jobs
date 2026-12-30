@@ -1,0 +1,5 @@
+# What the launchd job com.redwood.demo runs on the first start of Apple's launchd (userland/build.sh, RC_JOBS).
+/redwood/bin/hello_dyn started by launchd
+/redwood/bin/svc_test
+/bin/ps -A
+/usr/bin/vm_stat

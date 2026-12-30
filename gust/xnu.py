@@ -61,14 +61,14 @@ def nvram():
 
 q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
 
-def tree(m, low, high, panic_log, disk):
+def tree(m, low, high, panic_log, disks):
     f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
     return Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
                                 ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
         Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(low)), ("dram-size", q(high - low)),
                         ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
                         ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
-                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map", [("RAMDisk", q(*disk))] if disk else [])]),
+                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map", [(name, q(*disk)) for name, disk in zip(("RAMDisk", "RAMDisk1"), disks)])]),
         Tree("defaults", [("kern.vm_compressor", 2)]),
         Tree("product"),
         Tree("options"),
@@ -113,7 +113,7 @@ def patch(segments, sym, returns_to, slide):
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
 def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None):
-    """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK."""
+    """disk: carried along. big_disk: size and CRC-32 of one that is already at BIG_DISK; it is the root then, and disk is md1."""
     m = MACHINES[machine]
     low, high = MEMORY["big" if big_disk else "small"]
     slide = low - VIRT
@@ -124,11 +124,12 @@ def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=None):
     disk_at = panic_log + 0x80000
     disk += bytes(-len(disk) % PAGE)
     dt_at = disk_at + len(disk)
-    root = disk and (disk_at, len(disk))
+    disks = [(disk_at, len(disk))] if disk else []
     if big_disk:
-        assert not disk and disk_at <= BIG_DISK
-        root, dt_at = (BIG_DISK, up(big_disk[0])), BIG_DISK + up(big_disk[0])
-    dt = tree(m, low, high, panic_log, root)
+        assert dt_at <= BIG_DISK
+        dt_at = BIG_DISK + up(big_disk[0])
+        disks.insert(0, (BIG_DISK, up(big_disk[0])))
+    dt = tree(m, low, high, panic_log, disks)
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
     ba = struct.pack("<HH4x4Q", 2, 2, VIRT, low, high - low, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)

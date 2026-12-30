@@ -6,7 +6,8 @@ pack.py --boot BOOT HOOK OUT  a boot image (header v2, gzip kernel); everything 
 A Mach-O kernel after OUT goes behind the hook: XNU, which then starts once when Linux asks for it.
 A file after that is XNU's root disk, carried along. "--big DISK" instead: only its checksum; load-disk brings it into memory.
 "--next FLASHED.img OUT KERNEL DISK": a new XNU for load-disk, without flashing. With SECONDS after DISK: a small one
-that the file carries itself, eight cores, and the watchdog is fed.
+that the file carries itself, eight cores, and the watchdog is fed. With BIG after SECONDS: BIG is the root disk that
+load-disk brings, DISK the second one (md1).
 """
 import gzip, struct, sys, zlib
 import xnu
@@ -57,6 +58,7 @@ def main():
         b = open(flashed, "rb").read()
         image = gzip.decompress(b[2048:2048 + struct.unpack_from("<I", b, 8)[0]])
         how = {"disk": open(disk, "rb").read(), "args": xnu.LONG + seconds[0]} if seconds else {"big_disk": xnu.disk_id(disk), **QUIET}
+        if len(seconds) > 1: how["big_disk"] = xnu.disk_id(seconds[1])
         return open(dst, "wb").write(next_xnu(image, open(kernel, "rb").read(), **how))
     boot = args[0] == "--boot"
     src, hook, dst, *more = args[boot:]

@@ -1,0 +1,777 @@
+
+=== init: process 1, started as /redwood/sbin/init ===
+Darwin 22.5.0 gust
+Darwin Kernel Version 22.5.0: Wed Dec 30 15:05:19 PST 2026; jay:xnu-8796.121.2[xnu-8796.121.2-dirty]/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+memory 3070 MB, page size 16384, 8 cpu
+
+[ ok ] sysctl: kernel identifies itself
+
+-- writable filesystem --
+[ ok ] mount a writable filesystem on /private/var
+  113 directories, 7 files
+[ ok ] create the directories of the data volume
+
+-- read-only filesystem --
+  drwxr-xr-x  2        0 /redwood/empty
+  drwxr-xr-x  2        0 /redwood/bin
+  drwxr-xr-x  2        0 /redwood/hal
+  drwxr-xr-x  2        0 /redwood/fw
+  drwxr-xr-x  2        0 /redwood/sbin
+  drwxr-xr-x  2        0 /redwood/etc
+  drwxr-xr-x  2        0 /redwood/LaunchDaemons
+  drwxr-xr-x  2        0 /redwood/var
+  drwxr-xr-x  2        0 /redwood/private
+  drwxr-xr-x  2        0 /redwood/lib
+  drwxr-xr-x  2        0 /redwood/dev
+  drwxr-xr-x  2        0 /redwood/xpc
+  drwxr-xr-x  2        0 /redwood/share
+  -rwxr-xr-x  1    66416 /redwood/bin/torch_test
+  -rwxr-xr-x  1    68400 /redwood/bin/fbgrab
+  -rwxr-xr-x  1    67576 /redwood/bin/apfs_mmap_test
+  -rwxr-xr-x  1    66808 /redwood/bin/camera_avtest
+  -rwxr-xr-x  1    69216 /redwood/bin/sound_test
+  -rwxr-xr-x  1    68816 /redwood/bin/aks_restore
+  -rwxr-xr-x  1    71184 /redwood/bin/battery_test
+  -rwxr-xr-x  1    68256 /redwood/bin/cg_test
+  -rwxr-xr-x  1    66616 /redwood/bin/cputop
+  -rwxr-xr-x  1    68240 /redwood/bin/screenshotr
+  -rwxr-xr-x  1    72576 /redwood/bin/net_test
+  -rwxr-xr-x  1    66728 /redwood/bin/rwtouch
+  -rwxr-xr-x  1    66128 /redwood/bin/hello_dyn
+  -rwxr-xr-x  1    68296 /redwood/bin/font_test
+  -rwxr-xr-x  1    66768 /redwood/bin/tolog
+  -rwxr-xr-x  1    67024 /redwood/bin/usbmux_relay
+  -rwxr-xr-x  1    69488 /redwood/bin/keychain_test
+  -rwxr-xr-x  1    66576 /redwood/bin/cpu_test
+  -rwxr-xr-x  1    69672 /redwood/bin/surf_test
+  -rwxr-xr-x  1    66864 /redwood/bin/shm_test
+  -rwxr-xr-x  1    68264 /redwood/bin/cow_test
+  -rwxr-xr-x  1    69392 /redwood/bin/wifipw_test
+  -rwxr-xr-x  1    52816 /redwood/bin/var_store
+  -rwxr-xr-x  1    70152 /redwood/bin/metal_test
+  -rwxr-xr-x  1    66400 /redwood/bin/mg_test
+  -rwxr-xr-x  1    83688 /redwood/bin/svc_test
+  -rwxr-xr-x  1    67504 /redwood/bin/vol_ls
+  -rwxr-xr-x  1    67312 /redwood/bin/snap_test
+  -rwxr-xr-x  1    34520 /redwood/bin/child
+  -rwxr-xr-x  1    84680 /redwood/bin/camera_test
+  -rwxr-xr-x  1    66872 /redwood/bin/nullxpc
+  -rwxr-xr-x  1    69120 /redwood/bin/record_test
+  lrwxrwxrwx  1       32 /redwood/hal/RedwoodAudio.driver -> /redwood/lib/RedwoodAudio.driver
+  drwxr-xr-x  2        0 /redwood/fw/connsys
+  -rw-r--r--  1      235 /redwood/fw/connsys/wifi.cfg
+  -rw-r--r--  1    25758 /redwood/fw/connsys/soc1_0_patch_mcu_1a_1_hdr.bin
+  -rw-r--r--  1   105140 /redwood/fw/connsys/soc1_0_ram_mcu_1a_1_hdr.bin
+  -rw-r--r--  1      443 /redwood/fw/connsys/BT_FW.cfg
+  -rw-r--r--  1       66 /redwood/fw/connsys/txpowerctrl.cfg
+  -rw-r--r--  1   197640 /redwood/fw/connsys/soc1_0_ram_wifi_1a_1_hdr.bin
+  -rw-r--r--  1      166 /redwood/fw/connsys/WMT_SOC.cfg
+  -rw-r--r--  1   635064 /redwood/fw/connsys/WIFI_RAM_CODE_soc1_0_1a_1.bin
+  -rw-r--r--  1   571045 /redwood/fw/connsys/soc1_0_ram_bt_1a_1_hdr.bin
+  -rwxr-xr-x  1    52288 /redwood/sbin/init
+  -rw-r--r--  1     5991 /redwood/etc/var.skel
+  -rw-r--r--  1      327 /redwood/etc/inject.conf
+  -rw-r--r--  1       82 /redwood/etc/rc
+  -rw-r--r--  1       48 /redwood/etc/motd
+  -rwxr-xr-x  1      205 /redwood/etc/rc.jobs
+  -rw-r--r--  1      457 /redwood/LaunchDaemons/com.apple.notifyd.plist
+  -rw-r--r--  1      377 /redwood/LaunchDaemons/com.apple.syslogd.plist
+  -rw-r--r--  1      861 /redwood/LaunchDaemons/com.apple.logd.plist
+  -rw-r--r--  1      377 /redwood/LaunchDaemons/com.apple.cfprefsd.xpc.daemon.plist
+  -rw-r--r--  1      530 /redwood/LaunchDaemons/com.apple.cfprefsd.xpc.daemon.system.plist
+  -rw-r--r--  1      780 /redwood/LaunchDaemons/com.redwood.demo.plist
+  -rw-r--r--  1     1856 /redwood/LaunchDaemons/com.redwood.nullcomm.plist
+  -rw-r--r--  1      475 /redwood/LaunchDaemons/com.apple.diagnosticd.plist
+  -rw-r--r--  1      909 /redwood/LaunchDaemons/com.redwood.varstore.plist
+  -rw-r--r--  1      616 /redwood/LaunchDaemons/com.apple.distnoted.xpc.daemon.plist
+  drwxr-xr-x  2        0 /redwood/var/mobile
+  drwxr-xr-x  2        0 /redwood/var/mobile/Library
+  drwxr-xr-x  2        0 /redwood/var/mobile/Library/Preferences
+  drwxr-xr-x  2        0 /redwood/private/var
+  -rwxr-xr-x  1   116176 /redwood/lib/libredwood-media.dylib
+  -rwxr-xr-x  1    68400 /redwood/lib/libredwood-app.dylib
+  -rwxr-xr-x  1    68032 /redwood/lib/libredwood.lockdown.dylib
+  -rwxr-xr-x  1    68088 /redwood/lib/libredwood-tweaks.dylib
+  -rwxr-xr-x  1   153416 /redwood/lib/libredwood.dylib
+  -rwxr-xr-x  1   108968 /redwood/lib/libredwood-sb.dylib
+  drwxr-xr-x  2        0 /redwood/lib/RedwoodAudio.driver
+  -rw-r--r--  1     1048 /redwood/lib/RedwoodAudio.driver/Info.plist
+  -rwxr-xr-x  1    68496 /redwood/lib/RedwoodAudio.driver/RedwoodAudio
+  -rw-r--r--  1     1852 /redwood/xpc/extensions.plist.sig
+  -rw-r--r--  1   104731 /redwood/xpc/extensions.plist
+  -rw-r--r--  1   300000 /redwood/share/pattern.bin
+  -rw-r--r--  1     9868 /redwood/share/wallpaper-fallback.png
+[ ok ] walk our image (readdir, lstat, readlink)
+[ ok ] the system image has the dynamic linker
+  etc/motd: Darwin on redwood: image built 2026-12-30 15:19
+[ ok ] read a small file
+[ ok ] follow a symlink to a directory
+[ ok ] missing file gives ENOENT
+[ ok ] creating a file gives EROFS
+[ ok ] read a 300 KB file and verify every byte
+[ ok ] seek into the middle and read
+[ ok ] mmap the file and verify every byte (page-in)
+
+-- memory --
+[ ok ] 64 MB of anonymous memory: touch every page, read it back
+[ ok ] unmap it
+
+-- processes --
+[ ok ] fork
+  child: pid 2, parent 1, 3 arguments: [/redwood/bin/child] [one] [two]
+  child: environment: [GREETING=hello from init]
+[ ok ] exec a second program from the image, collect its exit status
+[ ok ] pipe from a child process
+
+-- dynamic linking --
+Hello from a dynamically linked program! pid 4, 3 argument(s)
+uname: Darwin 22.5.0 gust
+heap: malloc works (0x100604460), stack near 0x16f903638, main at 0x100503d4c, printf at 0x1926200b0
+argv[0] = /redwood/bin/hello_dyn
+argv[1] = from
+argv[2] = init
+  /redwood/bin/hello_dyn exited with status 7
+[ ok ] run a program through dyld and the shared cache
+
+-- devices --
+  crw--w--w-  1        0 /dev/console
+  crw-rw-rw-  1        0 /dev/tty
+  crw-rw-rw-  1        0 /dev/null
+  crw-rw-rw-  1        0 /dev/zero
+  crw-------  1        0 /dev/klog
+  crw-------  1        0 /dev/oslog
+  crw-------  1        0 /dev/oslog_stream
+  dr-xr-xr-x  1        0 /dev/fd
+  lr-xr-xr-x  1        0 /dev/stdin -> fd/0
+  lr-xr-xr-x  1        0 /dev/stdout -> fd/1
+  lr-xr-xr-x  1        0 /dev/stderr -> fd/2
+  crw-------  1        0 /dev/pf
+  crw-------  1        0 /dev/pfm
+  crw-rw-rw-  1        0 /dev/ttyp0
+  crw-rw-rw-  1        0 /dev/ptyp0
+  crw-rw-rw-  1        0 /dev/ttyp1
+  crw-rw-rw-  1        0 /dev/ptyp1
+  crw-rw-rw-  1        0 /dev/ttyp2
+  crw-rw-rw-  1        0 /dev/ptyp2
+  crw-rw-rw-  1        0 /dev/ttyp3
+  crw-rw-rw-  1        0 /dev/ptyp3
+  crw-rw-rw-  1        0 /dev/ttyp4
+  crw-rw-rw-  1        0 /dev/ptyp4
+  crw-rw-rw-  1        0 /dev/ttyp5
+  crw-rw-rw-  1        0 /dev/ptyp5
+  crw-rw-rw-  1        0 /dev/ttyp6
+  crw-rw-rw-  1        0 /dev/ptyp6
+  crw-rw-rw-  1        0 /dev/ttyp7
+  crw-rw-rw-  1        0 /dev/ptyp7
+  crw-rw-rw-  1        0 /dev/ttyp8
+  crw-rw-rw-  1        0 /dev/ptyp8
+  crw-rw-rw-  1        0 /dev/ttyp9
+  crw-rw-rw-  1        0 /dev/ptyp9
+  crw-rw-rw-  1        0 /dev/ttypa
+  crw-rw-rw-  1        0 /dev/ptypa
+  crw-rw-rw-  1        0 /dev/ttypb
+  crw-rw-rw-  1        0 /dev/ptypb
+  crw-rw-rw-  1        0 /dev/ttypc
+  crw-rw-rw-  1        0 /dev/ptypc
+  crw-rw-rw-  1        0 /dev/ttypd
+  crw-rw-rw-  1        0 /dev/ptypd
+  crw-rw-rw-  1        0 /dev/ttype
+  crw-rw-rw-  1        0 /dev/ptype
+  crw-rw-rw-  1        0 /dev/ttypf
+  crw-rw-rw-  1        0 /dev/ptypf
+  crw-rw-rw-  1        0 /dev/ptmx
+  crw-------  1        0 /dev/bpf0
+  crw-------  1        0 /dev/bpf1
+  crw-------  1        0 /dev/bpf2
+  crw-------  1        0 /dev/bpf3
+  crw-r--r--  1        0 /dev/fsevents
+  crw-rw-rw-  1        0 /dev/random
+  crw-rw-rw-  1        0 /dev/urandom
+  crw-rw-rw-  1        0 /dev/dtrace
+  crw-rw-rw-  1        0 /dev/dtracehelper
+  crw-rw-rw-  1        0 /dev/lockstat
+  crw-rw-rw-  1        0 /dev/sdt
+  crw-rw-rw-  1        0 /dev/systrace
+  crw-rw-rw-  1        0 /dev/machtrace
+  crw-rw-rw-  1        0 /dev/fbt
+  crw-rw-rw-  1        0 /dev/profile
+  brw-------  1        0 /dev/md0
+  crw-------  1        0 /dev/rmd0
+  brw-------  1        0 /dev/md1
+  crw-------  1        0 /dev/rmd1
+[ ok ] devfs is mounted on /dev
+[ ok ] /dev/zero
+[ ok ] /dev/null
+  /dev/random: 6f 66 87 5e c6 a6 cc 0f e6 3e a6 ba 62 ee 04 fb
+[ ok ] /dev/random
+
+-- time --
+  slept 200 ms, the clock advanced 205 ms
+[ ok ] sleep and wall clock agree
+
+=== 23 checks, 0 failed ===
+init: library insertion: /redwood/lib/libredwood.dylib backboardd containermanagerd containermanagerd_system com.apple.WebKit.GPU bluetoothd BlueTool Preferences;/redwood/lib/libredwood-sb.dylib SpringBoard;/redwood/lib/libredwood-media.dylib mediaserverd Camera;/redwood/lib/libredwood-app.dylib Sileo;/redwood/lib/libredwood.lockdown.dylib lockdownd
+init: up to 32768 vnodes
+
+=== /redwood/etc/rc ===
+
+$ exec /sbin/launchd.ios
+Darwin Ignition Sequence Version 1.0.0: Mon Apr 24 20:19:10 PDT 2023; root:libignition-51~1538/libignition_core/RELEASE_ARM64
+libignition: 1: arguments           :
+libignition: 1:   ignition level    : 0x5
+libignition: 1:   force dylib root  : 0x0
+libignition: 1:   halt after stage  : n/a
+libignition: 1: ignition blob not available
+libignition: 1: configuration         :
+libignition: 1:   program             : launchd.ios
+libignition: 1:   os environment      : n/a
+libignition: 1:   rd                  : md0
+libignition: 1:   arp0                : n/a
+libignition: 1:   rp                  : n/a
+libignition: 1:   pivot src           : n/a
+libignition: 1:   root ramdisk        : 0x0
+libignition: 1:   restore             : 0x0
+libignition: 1:   root device info    : 0x0
+libignition: 1:   can haz debugger    : 0x1
+libignition: 1:   rootfs mount flags  : 0x4005001
+libignition: 1:   ecid                : 0x0
+libignition: 1:   hardware target     : gust
+libignition: 1:   initproc            : 0x1
+libignition: 1:   single user         : 0x0
+libignition: 1:   userspace reboot    : 0x0
+libignition: 1:   secure boot level   : 0x0
+libignition: 1:   os version          : n/a
+libignition: 1: parameters          :
+libignition: 1:   version           : 0x1
+libignition: 1:   argc              : 0x1
+libignition: 1:   log fd            : 0xffffffffffffffff
+libignition: 1:   platform          : 0x2
+libignition: 1: boot spec           :
+libignition: 1:   name              : ramdisk
+libignition: 1:   stage count       : 0x2
+libignition: 1:        hello: commence primary ignition
+libignition: 1:        hello: hello from launchd.ios.1
+libignition: 1:      goodbye: ignition sequence complete
+com.apple.xpc.launchd|1970-01-01 00:00:13.464107 <Notice>: hello
+com.apple.xpc.launchd|1970-01-01 00:00:13.470219 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Apr 17 16:36:10 PDT 2023; root:libxpc_executables-2462.120.4~11/launchd/RELEASE_ARM64
+com.apple.xpc.launchd|1970-01-01 00:00:13.470986 <Notice>: boot-args = debug=0x8 serial=0 -v cpus=8 small_cores=0 rd=md0 toprgu=0x10007000 loader_return_after=45
+com.apple.xpc.launchd|1970-01-01 00:00:13.471172 <Notice>: Restore environment starting.
+com.apple.xpc.launchd|1970-01-01 00:00:13.479841 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|1970-01-01 00:00:13.481913 (system) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:13.483991 (fsck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.484254 (mount-phase-1) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.484449 (data-protection) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.484614 (finish-obliteration) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.484775 (detect-installed-roots) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.484933 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|1970-01-01 00:00:13.486295 <Notice>: boot-mode committed: (null)
+com.apple.xpc.launchd|1970-01-01 00:00:13.486470 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|1970-01-01 00:00:13.494191 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|1970-01-01 00:00:13.494379 (mount-phase-2) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.494540 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|1970-01-01 00:00:13.495242 (MSUEarlyBootTask) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.495410 (fips) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.495569 (keybag) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.495728 (usermanagerd) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.495885 (dirs_cleaner) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496110 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+com.apple.xpc.launchd|1970-01-01 00:00:13.496117 (xpcroleaccountd) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496121 (init_featureflags) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496127 (auearlyboot) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496131 (tzinit) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496135 (finish-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496139 (finish-demo-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.849218 <Notice>: Flushed 29 logs [limit: 20]
+com.apple.xpc.launchd|1970-01-01 00:00:13.496179 (sysstatuscheck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|1970-01-01 00:00:13.496184 (prng_ent: SPAWNED, code = 0
+    8 ??         0:00.03 /redwood/bin/nullxpc com.apple.aps.CommCenter com.apple.baseband
+com.apple.xpc.launchd|1970-01-01 00:00:13.636609 (user/501/com.apple.distnoted.xpc.daemon [7]) <Notice>: service state: xpcproxy
+   10 ??         0:00.41 /usr/libexec/logd
+com.apple.xpc.launchd|1970-01-01 00:00:13.636636 (user/501/com.redwood.nullcomm) <Notice>: internal event: WILL_SPAWN, code = 0
+   12 ??         0:00.04 /usr/sbin/notifyd
+com.apple.xpc.launchd|1970-01-01 00:00:13.636666 (user/501/com.redwood.nullcomm) <Notice>: service state: spawn scheduled
+   14 ??         0:00.11 /usr/sbin/cfprefsd daemon
+com.apple.xpc.launchd|1970-01-01 00:00:13.636682 (user/501/com.redwood.nullcomm) <Notice>: service state: spawning
+   15 ??         0:00.01 /bin/ps -A
+com.apple.xpc.launchd|1970-01-01 00:00:13.636937 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+
+$com.apple.xpc.launchd|1970-01-01 00:00:13.636952 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+ /usr/bin/vm_stat
+com.apple.xpc.launchd|1970-01-01 00:00:13.636971 (user/501/com.redwood.nullcomm) <Notice>: launching: speculative
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+com.apple.xpc.launchd|1970-01-01 00:00:13.664808 (user/501/com.redwood.nullcomm [8]) <Notice>: xpcproxy spawned with pid 8
+Pages free:                              123836.
+com.apple.xpc.launchd|1970-01-01 00:00:13.664888 (user/501/com.redwood.nullcomm [8]) <Notice>: internal event: SPAWNED, code = 0
+Pages active:                              1648.
+com.apple.xpc.launchd|1970-01-01 00:00:13.664910 (user/501/com.redwood.nullcomm [8]) <Notice>: service state: xpcproxy
+Pages inactive:                              59.
+com.apple.xpc.launchd|1970-01-01 00:00:13.664936 (user/501/com.redwood.varstore) <Notice>: internal event: WILL_SPAWN, code = 0
+Pages speculative:                         3106.
+com.apple.xpc.launchd|1970-01-01 00:00:13.664962 (user/501/com.redwood.varstore) <Notice>: service state: spawn scheduled
+Pages throttled:                              0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.664978 (user/501/com.redwood.varstore) <Notice>: service state: spawning
+Pages wired down:                         67783.
+com.apple.xpc.launchd|1970-01-01 00:00:13.665087 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+Pages purgeable:                              4.
+com.apple.xpc.launchd|1970-01-01 00:00:13.665102 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+"Translation faults":                      7784.
+com.apple.xpc.launchd|1970-01-01 00:00:13.665121 (user/501/com.redwood.varstore) <Notice>: launching: speculative
+Pages copy-on-write:                        350.
+com.apple.xpc.launchd|1970-01-01 00:00:13.688907 (user/501/com.redwood.varstore [9]) <Notice>: xpcproxy spawned with pid 9
+Pages zero filled:                         4707.
+com.apple.xpc.launchd|1970-01-01 00:00:13.688987 (user/501/com.redwood.varstore [9]) <Notice>: internal event: SPAWNED, code = 0
+Pages reactivated:                            0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689009 (user/501/com.redwood.varstore [9]) <Notice>: service state: xpcproxy
+Pages purged:                                 0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689201 (system) <Error>: Failed to bootstrap path: path = /System/Library/NanoLaunchDaemonsAltAccount, error = 2: No such file or directory
+File-backed pages:                         4471.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689212 (system) <Error>: Failed to bootstrap path: path = /System/Library/NanoLaunchDaemons, error = 2: No such file or directory
+Anonymous pages:                            342.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689222 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchAngels, error = 2: No such file or directory
+Pages stored in compressor:                   0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689233 (system) <Error>: Failed to bootstrap path: path = /System/Library/DeveloperModeLaunchDaemons, error = 2: No such file or directory
+Pages occupied by compressor:                 0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689242 (system) <Error>: Failed to bootstrap path: path = /AppleInternal/Library/LaunchDaemons, error = 2: No such file or directory
+Decompressions:                               0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689251 (system) <Error>: Failed to bootstrap path: path = /AppleInternal/Library/LaunchAngels, error = 2: No such file or directory
+Compressions:                                 0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689265 (system) <Notice>: exiting bootstrap mode
+Pageins:                                   3671.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689278 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.logd
+Pageouts:                                     0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689287 (system) <Notice>: exiting ondemand mode
+Swapins:                                      0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689305 (system/com.apple.logd) <Notice>: internal event: WILL_SPAWN, code = 0
+Swapouts:                                     0.
+com.apple.xpc.launchd|1970-01-01 00:00:13.689336 (system/com.apple.logd) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|1970-01-01 00:00:13.689351 (system/com.apple.logd) <Notice>: service state: spawning
+com.apple.xpc.launchd|1970-01-01 00:00:13.689538 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.689552 (system) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.689571 (system/com.apple.logd) <Notice>: launching: speculative
+com.apple.xpc.launchd|1970-01-01 00:00:13.713730 (system/com.apple.logd [10]) <Notice>: xpcproxy spawned with pid 10
+com.apple.xpc.launchd|1970-01-01 00:00:13.713808 (system/com.apple.logd [10]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.713829 (system/com.apple.logd [10]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|1970-01-01 00:00:13.714014 (user/501/com.redwood.demo [6]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.714037 (user/501/com.apple.distnoted.xpc.daemon [7]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.714063 (user/501/com.redwood.nullcomm [8]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.714084 (user/501/com.redwood.varstore [9]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.714103 (system/com.apple.logd [10]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:15.491068 <Notice>: Flushed 89 logs [limit: 20]
+com.apple.xpc.launchd|1970-01-01 00:00:13.947919 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.947938 (system) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.948219 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.948234 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.948501 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.948515 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:13.951425 (user/501/com.redwood.demo [6]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:13.951449 (user/501/com.redwood.demo [6]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.951473 (user/501/com.redwood.demo [6]) <Notice>: Successfully spawned init[6] because speculative
+com.apple.xpc.launchd|1970-01-01 00:00:13.954222 (system/com.apple.logd [10]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:13.954243 (system/com.apple.logd [10]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.954284 (system/com.apple.logd [10]) <Notice>: Successfully spawned logd[10] because speculative
+com.apple.xpc.launchd|1970-01-01 00:00:13.960089 (user/501/com.apple.distnoted.xpc.daemon [7]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:13.960115 (user/501/com.apple.distnoted.xpc.daemon [7]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:13.960160 (user/501/com.apple.distnoted.xpc.daemon [7]) <Notice>: Successfully spawned distnoted[7] because speculative
+com.apple.xpc.launchd|1970-01-01 00:00:14.023917 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.023937 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.060003 (user/501/com.redwood.varstore [9]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:14.060019 (user/501/com.redwood.varstore [9]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.060035 (user/501/com.redwood.varstore [9]) <Notice>: Successfully spawned var_store[9] because speculative
+com.apple.xpc.launchd|1970-01-01 00:00:14.078238 (user/501/com.redwood.varstore [9]) <Notice>: exited due to exit(0)
+com.apple.xpc.launchd|1970-01-01 00:00:14.078251 (user/501/com.redwood.varstore [9]) <Notice>: service state: exited
+com.apple.xpc.launchd|1970-01-01 00:00:14.078265 (user/501/com.redwood.varstore [9]) <Notice>: internal event: EXITED, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.078272 (user/501) <Notice>: service inactive: com.redwood.varstore
+com.apple.xpc.launchd|1970-01-01 00:00:14.078284 (user/501/com.redwood.varstore [9]) <Notice>: service state: not running
+com.apple.xpc.launchd|1970-01-01 00:00:14.108147 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.108159 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.126459 (user/501/com.redwood.nullcomm [8]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:14.126471 (user/501/com.redwood.nullcomm [8]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.126486 (user/501/com.redwood.nullcomm [8]) <Notice>: Successfully spawned nullxpc[8] because speculative
+com.apple.xpc.launchd|1970-01-01 00:00:14.128438 (pid/7 [distnoted]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|1970-01-01 00:00:14.128489 (pid/7 [distnoted]) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:14.134994 (pid/10 [logd]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|1970-01-01 00:00:14.135042 (pid/10 [logd]) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:14.135631 (system/com.apple.notifyd) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.135660 (system/com.apple.notifyd) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|1970-01-01 00:00:14.135676 (system/com.apple.notifyd) <Notice>: service state: spawning
+com.apple.xpc.launchd|1970-01-01 00:00:14.135773 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.135786 (system) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.135804 (system/com.apple.notifyd) <Notice>: launching: ipc (mach)
+com.apple.xpc.launchd|1970-01-01 00:00:14.159211 (system/com.apple.notifyd [12]) <Notice>: xpcproxy spawned with pid 12
+com.apple.xpc.launchd|1970-01-01 00:00:14.159274 (system/com.apple.notifyd [12]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.159294 (system/com.apple.notifyd [12]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|1970-01-01 00:00:14.159366 (system/com.apple.notifyd [12]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.171800 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.171816 (system) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.187350 (system/com.apple.notifyd [12]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:14.187372 (system/com.apple.notifyd [12]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.187413 (system/com.apple.notifyd [12]) <Notice>: Successfully spawned notifyd[12] because ipc (mach)
+com.apple.xpc.launchd|1970-01-01 00:00:14.201208 (pid/12 [notifyd]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|1970-01-01 00:00:14.201256 (pid/12 [notifyd]) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:14.211754 (system) <Warning>: failed lookup: name = com.apple.logd_helper, flags = 0x8, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.281533 (pid/8 [nullxpc]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|1970-01-01 00:00:14.281563 (pid/8 [nullxpc]) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:14.367971 (user/501) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x41, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.409276 (system) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x9, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.412010 (user/501) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x41, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.412287 (system) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x9, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.417142 (user/501) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x41, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.417427 (system) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x9, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.419137 (user/501) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x41, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.419417 (system) <Warning>: failed lookup: name = com.apple.iohideventsystem, flags = 0x9, requestor = logd[10], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.468651 (user/501/com.apple.cfprefsd.xpc.daemon) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.468672 (user/501/com.apple.cfprefsd.xpc.daemon) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|1970-01-01 00:00:14.468681 (user/501/com.apple.cfprefsd.xpc.daemon) <Notice>: service state: spawning
+com.apple.xpc.launchd|1970-01-01 00:00:14.468743 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.468749 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.468760 (user/501/com.apple.cfprefsd.xpc.daemon) <Notice>: launching: ipc (mach)
+com.apple.xpc.launchd|1970-01-01 00:00:14.479067 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: xpcproxy spawned with pid 14
+com.apple.xpc.launchd|1970-01-01 00:00:14.479127 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.479140 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|1970-01-01 00:00:14.479181 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.490047 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.490058 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|1970-01-01 00:00:14.494552 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: service state: running
+com.apple.xpc.launchd|1970-01-01 00:00:14.494565 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:14.494588 (user/501/com.apple.cfprefsd.xpc.daemon [14]) <Notice>: Successfully spawned cfprefsd[14] because ipc (mach)
+com.apple.xpc.launchd|1970-01-01 00:00:14.503032 (pid/14 [cfprefsd]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|1970-01-01 00:00:14.503058 (pid/14 [cfprefsd]) <Notice>: created
+com.apple.xpc.launchd|1970-01-01 00:00:14.808527 (user/501) <Warning>: failed lookup: name = com.apple.FSEvents, flags = 0x9, requestor = cfprefsd[14], error = 3: No such process
+com.apple.xpc.launchd|1970-01-01 00:00:15.325526 (user/501/com.redwood.demo [6]) <Notice>: exited due to exit(0)
+com.apple.xpc.launchd|1970-01-01 00:00:15.325542 (user/501/com.redwood.demo [6]) <Notice>: service state: exited
+com.apple.xpc.launchd|1970-01-01 00:00:15.325554 (user/501/com.redwood.demo [6]) <Notice>: internal event: EXITED, code = 0
+com.apple.xpc.launchd|1970-01-01 00:00:15.325561 (user/501) <Notice>: service inactive: com.redwood.demo
+com.apple.xpc.launchd|1970-01-01 00:00:15.325572 (user/501/com.redwood.demo [6]) <Notice>: service state: not running
+com.apple.xpc.launchd|1970-01-01 00:00:16.700687 <Notice>: Flushed 85 logs [limit: 20]
+
+--- loader_return_after expired ---
+
+--- kernel message buffer ---
+[   11.423613]:  vm_cache_geometry_colors: 4
+[   11.423625]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   11.424266]: kprintf initialized
+[   11.424280]: Serial mode specified: 00000000
+[   11.424389]: initialize_screen: b=7E54C000, w=000002D0, h=00000640, r=00000B80, d=00000000
+[   11.424433]: pe_arm_init_interrupts: args: 0xfffffff007afa720
+[   11.424445]: pe_arm_map_interrupt_controller: soc_phys:  0xc000000
+[   11.424456]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   11.424469]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   11.424556]: gic: v3, distributor 0xfffffff12d504000, cpu 0's redistributor 0xfffffff12d514000, virtual timer on PPI 27
+[   11.424610]: Darwin Kernel Version 22.5.0: Wed Dec 30 15:05:19 PST 2026; jay:xnu-8796.121.2[xnu-8796.121.2-dirty]/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   11.443282]: pmap_startup() init/release time: 16810 microsec
+[   11.443307]: pmap_startup() delayed init/release of 0 pages
+[   11.443323]: vm_page_bootstrap: 127783 free pages, 68697 wired pages, (up to 0 of which are delayed free)
+[   11.459449]: VM boostrap: 102 maps, 204 entries and 512 holes available
+[   11.459511]: Maximum number of VM swap files: 5
+[   11.459836]: zones                   : 0xfffffff12e000000 - 0xfffffff72e000000 (24G)
+[   11.459855]: kmem_ptr_range          : 0xfffffff72e000000 - 0xfffffff820100000 (3873M)
+[   11.459870]: compressor              : 0xfffffff820100000 - 0xfffffff907f14000 (3710M)
+[   11.459884]: bsd_pageable            : 0xfffffff907f14000 - 0xfffffff90885c000 (9M)
+[   11.459898]: mb                      : 0xfffffff90885c000 - 0xfffffff90c85c000 (64M)
+[   11.459912]: gIOKitPageableFixed1    : 0xfffffff90c85c000 - 0xfffffff91285c000 (96M)
+[   11.459925]: bufferhdr               : 0xfffffff91285c000 - 0xfffffff9129d0000 (1488K)
+[   11.459939]: gIOKitPageableFixed3    : 0xfffffff9129d0000 - 0xfffffff9189d0000 (96M)
+[   11.459952]: ipc_kernel_copy_map     : 0xfffffff9189d0000 - 0xfffffff9191d0000 (8M)
+[   11.459966]: gIOKitPageableFixed2    : 0xfffffff9191d0000 - 0xfffffff91f1d0000 (96M)
+[   11.459979]: gIOKitPageableFixed0    : 0xfffffff91f1d0000 - 0xfffffff9251d0000 (96M)
+[   11.459993]: io_submap               : 0xfffffff9251d0000 - 0xfffffff9259d0000 (8M)
+[   11.460007]: kmem_ptr_range_meta     : 0xfffffff9259d0000 - 0xfffffff925a88000 (736K)
+[   11.460020]: zone_meta               : 0xfffffff925a88000 - 0xfffffff92788c000 (30M)
+[   11.460033]: kmem_sprayqtn_range     : 0xfffffff92788c000 - 0xfffffff96634c000 (1002M)
+[   11.460047]: ipc_kernel_map          : 0xfffffff96634c000 - 0xfffffff96834c000 (32M)
+[   11.460060]: kmem_data_range         : 0xfffffff96834c000 - 0xfffffffbffdfc000 (10G)
+[   11.460159]: kmem_large_ranges[1]    : 0 - 0 (0B)
+[   11.460171]: kmem_large_ranges[2]    : 0 - 0 (0B)
+[   11.460179]: kmem_large_ranges[3]    : 0 - 0 (0B)
+[   11.460191]: kmem_large_ranges[4]    : 0xfffffff92f5e4000 - 0xfffffff96634c000 (877M)
+[   11.460204]: kmem_large_ranges[5]    : 0xfffffff9bb2a2000 - 0xfffffffbffdfc000 (9G)
+[   11.460237]: "vm_compressor_mode" is 2
+[   11.460340]: zone_init: pgzalloc  0xfffffff12e000000:0xfffffff12efac000 (15M) [501 slots]
+[   11.460376]: zone_init: map VM    0xfffffff12efac000:0xfffffff2153b8000 (3684M)
+[   11.460407]: zone_init: map RO    0xfffffff2153b8000:0xfffffff261fbc000 (1228M)
+[   11.460438]: zone_init: map GEN0  0xfffffff261fbc000:0xfffffff3483c8000 (3684M)
+[   11.460468]: zone_init: map GEN1  0xfffffff3483c8000:0xfffffff42e7d4000 (3684M)
+[   11.460498]: zone_init: map GEN2  0xfffffff42e7d4000:0xfffffff514be0000 (3684M)
+[   11.460527]: zone_init: map GEN3  0xfffffff514be0000:0xfffffff5fafec000 (3684M)
+[   11.460554]: zone_init: map DATA  0xfffffff5fafec000:0xfffffff72e000000 (4912M)
+[   11.460576]: zone_init: metadata  0xfffffff925a98000:0xfffffff927298000 (24M)
+[   11.460590]: zone_init: metabits  0xfffffff927298000:0xfffffff92787c000 (5M)
+[   11.460600]: zone_init: extra     0:0 (0B)
+[   11.461289]: VM bootstrap done: 90 maps, 163 entries and 500 holes left
+[   11.468269]: IOKit IOMD setownership ENABLED
+[   11.468287]: ATM subsystem is initialized
+[   11.471956]: Log queues configured: slot count: 64, per-slot size: 32768, total size: 2097152
+[   11.471987]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   11.471998]: OSLog stream verification: 0
+[   11.472059]: Long logs support configured: size: 16384
+[   11.472292]: Firehose configured: 16 chunks, 8 io pages
+[   11.472331]: Telemetry: Sampling all tasks once per 1 second
+[   11.472362]: Scheduler: Default of clutch
+[   11.472375]: Setting scheduler priority decay band limit 18
+[   11.472392]: standard timeslicing quantum is 10000 us
+[   11.472403]: standard background quantum is 2500 us
+[   11.472986]: mig_table_max_displ = 54 mach_kobj_count = 371
+[   11.473727]: BANK subsystem is initialized
+[   11.480870]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.480882]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.480906]: kdp_core zlib memory 0x8000
+[   11.481271]: Registered coredump handler for kernel
+[   11.481293]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[   11.481302]: Initializing serial KDP
+[   11.500935]: iBoot version: gust
+[   11.501027]: iBoot Stage 2 version: 
+[   11.510376]: IONVRAM.cpp:initImageFormat:1364 - NVRAM size is 8192 bytes
+[   11.510975]: IONVRAM.cpp:getNVRAMProperties:1176 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   11.511514]: IONVRAMCHRPHandler.cpp:unserializeImage:479 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[   11.512950]: ulock_initialize>thread_max=1536, ull_hash_buckets=512
+[   11.513463]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA
+[   11.517571]: calling mpo_policy_init for vnguard
+[   11.517772]: Security policy loaded: Guarded vnode policy (vnguard)
+[   11.517893]: calling mpo_policy_init for AMFI
+[   11.518131]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   11.518260]: calling mpo_policy_init for Sandbox
+[   11.518494]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   11.526823]: No POST boot-arg set.
+[   11.529008]: PMRD: PMTraceWorker 0xd4c3de9dd2a63d97
+[   11.529864]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   11.532119]: GenericARMPE: platform "gust"
+[   11.532305]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.532317]: [0]ml_processor_register>cpu_id 0xfffffff42e5ecac0 cluster_id 0 cpu_number 0 is type 0
+[   11.532398]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   11.532651]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.532663]: [0]ml_processor_register>cpu_id 0xfffffff42e5ee500 cluster_id 0 cpu_number 1 is type 0
+[   11.532747]: GenericARMCPU: cpu 1 (phys id 0x100) registered
+[   11.533006]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.533018]: [0]ml_processor_register>cpu_id 0xfffffff42e5ee680 cluster_id 0 cpu_number 2 is type 0
+[   11.533100]: GenericARMCPU: cpu 2 (phys id 0x200) registered
+[   11.533355]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.533367]: [0]ml_processor_register>cpu_id 0xfffffff42e5efd00 cluster_id 0 cpu_number 3 is type 0
+[   11.533451]: GenericARMCPU: cpu 3 (phys id 0x300) registered
+[   11.533709]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.533721]: [0]ml_processor_register>cpu_id 0xfffffff42e5ecc40 cluster_id 0 cpu_number 4 is type 0
+[   11.533807]: GenericARMCPU: cpu 4 (phys id 0x400) registered
+[   11.538054]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.538067]: [0]ml_processor_register>cpu_id 0xfffffff42e5ef640 cluster_id 0 cpu_number 5 is type 0
+[   11.538153]: GenericARMCPU: cpu 5 (phys id 0x500) registered
+[   11.538562]: PMRD: power event 7 args 0xd4c3de9c05ec0aa7 0x0
+[   11.538586]: PMRD: power event 7 args 0xd4c3de9c05ec28a7 0x0
+[   11.539480]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   11.539532]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   11.539542]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[   11.539773]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   11.539784]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[   11.539801]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   11.539822]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   11.539829]: PMRD: Force re-evaluating aggressiveness
+[   11.539838]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   11.539864]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   11.539876]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.539884]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[   11.539904]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.539912]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[   11.539931]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.539944]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0
+[   11.539955]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 60008)
+[   11.539977]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   11.539988]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.540004]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x60008
+[   11.540015]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   11.544321]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.544334]: [0]ml_processor_register>cpu_id 0xfffffff42e5ef4c0 cluster_id 0 cpu_number 6 is type 0
+[   11.544400]: GenericARMCPU: cpu 6 (phys id 0x600) registered
+[   11.548470]: [0]ml_processor_register>pset_find(cluster_id=0) returned pset 0
+[   11.548483]: [0]ml_processor_register>cpu_id 0xfffffff42e5eeec0 cluster_id 0 cpu_number 7 is type 0
+[   11.548548]: GenericARMCPU: cpu 7 (phys id 0x700) registered
+[   11.564536]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   11.564549]: bsd_init: calling kauth_init
+[   11.564840]: bsd_init: calling process_name
+[   11.564851]: bsd_init: calling get_bsdthread_info
+[   11.568734]: MAC Framework successfully initialized
+[   11.569524]: bsd_init: calling kauth_cred_create
+[   11.569535]: bsd_init: calling chgproccnt
+[   11.569542]: bsd_init: calling kmem_suballoc
+[   11.569575]: bsd_init: calling bsd_bufferinit
+[   11.575234]: using 2567 buffer headers and 2567 cluster IO buffer headers
+[   11.575335]: bsd_init: calling IOKitInitializeTime
+[   11.575463]: clock_initialize_calendar system does not have monotonic clock
+[   11.575476]: clock_initialize_calendar WARNING: UTC time is less then sys time, (0 s 0 u) UTC (11 s 575390 u) sys
+[   11.575487]: bsd_init: calling vfsinit
+[   11.579880]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   11.579892]: bsd_init: calling proc_uuid_policy_init()
+[   11.584288]: mcache: 8 CPU(s), 64 bytes CPU cache line size
+[   11.584298]: bsd_init: calling mbinit
+[   11.588835]: mbinit: done [64 MB total pool size, (42/21) split]
+[   11.588855]: bsd_init: calling knote_init
+[   11.588861]: bsd_init: calling eventhandler_init
+[   11.588866]: bsd_init: calling aio_init
+[   11.588959]: bsd_init: calling pshm_cache_init
+[   11.588967]: bsd_init: calling psem_cache_init
+[   11.589000]: bsd_init: calling nwk_wq_init
+[   11.589036]: bsd_init: calling dlil_init
+[   11.589055]: SK: netagent is enabled by default for this platform
+[   11.589674]: DLIL: running SUM16 self-tests ... PASSED
+[   11.594862]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   11.603043]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   11.603057]: bsd_init: calling socketinit
+[   11.603089]: bsd_init: calling domaininit
+[   11.604336]: bsd_init: calling skywalk_init
+[   11.604440]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 65536], usr_buf_seg_size 16384
+[   11.608086]: Skywalk: running self-tests
+[   11.608094]: Skywalk: sk_copy64_8 ... PASSED
+[   11.608102]: Skywalk: sk_copy32_8 ... PASSED
+[   11.608109]: Skywalk: sk_copy64_16 ... PASSED
+[   11.608116]: Skywalk: sk_copy32_16 ... PASSED
+[   11.608123]: Skywalk: sk_copy64_20 ... PASSED
+[   11.608130]: Skywalk: sk_copy64_24 ... PASSED
+[   11.608137]: Skywalk: sk_copy64_32 ... PASSED
+[   11.608144]: Skywalk: sk_copy32_32 ... PASSED
+[   11.608151]: Skywalk: sk_copy64_40 ... PASSED
+[   11.608157]: Skywalk: sk_copy64_64x ... PASSED
+[   11.608164]: Skywalk: sk_copy64_32x ... PASSED
+[   11.608171]: Skywalk: sk_copy64_8x ... PASSED
+[   11.608178]: Skywalk: sk_copy64_4x ... PASSED
+[   11.608185]: Skywalk: sk_zero_16 ... PASSED
+[   11.608191]: Skywalk: sk_zero_32 ... PASSED
+[   11.608198]: Skywalk: sk_zero_48 ... PASSED
+[   11.608205]: Skywalk: sk_zero_128 ... PASSED
+[   11.608297]: Skywalk: memcmp mask ... PASSED
+[   11.610774]: bsd_init: calling memorystatus_freeze_init
+[   11.610781]: bsd_init: calling memorystatus_init
+[   11.611009]: bsd_init: calling sysctl_mib_init
+[   11.611020]: bsd_init: calling bsd_autoconf
+[   11.611025]: bsd_autoconf: calling kminit
+[   11.618119]: bsd_init: calling loopattach
+[   11.627280]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   11.627314]: bsd_init: calling ether_family_init
+[   11.627590]: bsd_init: calling net_init_run
+[   11.628313]: skip attaching fsw to lo0 using legacy TX modelReinit'd ND information for interface lo0
+[   11.629771]: bsd_init: calling inittodr
+[   11.629780]: bsd_init: calling setconf
+[   11.630041]: psci: SMP initialized via SMC (CPU_ON = 0xc4000003)
+[   11.630060]: cpu_start() cpu: 0
+[   11.630118]: cpu_start() cpu: 1
+[   11.631573]: gic: v3, distributor 0xfffffff12d504000, cpu 1's redistributor 0xfffffff12d534000, virtual timer on PPI 27
+[   11.631588]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.631593]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.631596]: arm_cpu_init(): cpu 1 online
+[   11.632587]: cpu_start() cpu: 2
+[   11.633996]: gic: v3, distributor 0xfffffff12d504000, cpu 2's redistributor 0xfffffff12d554000, virtual timer on PPI 27
+[   11.634008]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.634013]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.634017]: arm_cpu_init(): cpu 2 online
+[   11.635044]: cpu_start() cpu: 3
+[   11.636446]: gic: v3, distributor 0xfffffff12d504000, cpu 3's redistributor 0xfffffff12d574000, virtual timer on PPI 27
+[   11.636458]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.636462]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.636466]: arm_cpu_init(): cpu 3 online
+[   11.637499]: cpu_start() cpu: 4
+[   11.638892]: gic: v3, distributor 0xfffffff12d504000, cpu 4's redistributor 0xfffffff12d594000, virtual timer on PPI 27
+[   11.638904]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.638909]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.638913]: arm_cpu_init(): cpu 4 online
+[   11.639942]: cpu_start() cpu: 5
+[   11.641342]: gic: v3, distributor 0xfffffff12d504000, cpu 5's redistributor 0xfffffff12d5b4000, virtual timer on PPI 27
+[   11.641354]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.641358]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.641362]: arm_cpu_init(): cpu 5 online
+[   11.642391]: cpu_start() cpu: 6
+[   11.643884]: gic: v3, distributor 0xfffffff12d504000, cpu 6's redistributor 0xfffffff12d5d4000, virtual timer on PPI 27
+[   11.643892]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.643895]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.643898]: arm_cpu_init(): cpu 6 online
+[   11.644842]: cpu_start() cpu: 7
+[   11.646234]: gic: v3, distributor 0xfffffff12d504000, cpu 7's redistributor 0xfffffff12d5f4000, virtual timer on PPI 27
+[   11.646241]: panic_trace: PE_arm_debug_enable_trace enter
+[   11.646244]: panic_trace: PE_arm_debug_enable_trace exit
+[   11.646247]: arm_cpu_init(): cpu 7 online
+[   11.647251]: GenericARMPE: 8 of 8 processors are running
+[   11.651786]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 720x1600 (2944 bytes per row)
+[   11.660395]: MiniFairPlay: the service is up
+[   11.730864]: !BSD
+[   11.738800]: Added memory device md0/rmd0 (01000000/0D000000) at FFFFFFF00A000000 for 000000003C844000
+[   11.742967]: Added memory device md1/rmd1 (01000001/0D000001) at FFFFFFF008398000 for 0000000000400000
+[   11.742986]: BSD root: md0, major 1, minor 0
+[   11.746885]: bsd_init: vfs_mountroot
+[   11.752888]: apfs: device 1,0: requests to it cost next to nothing (a disk in memory)
+[   11.757245]: apfs: 4 threads on a request of many pieces (3 helpers)
+[   11.765679]: apfs: volume 0 "System" of container 0 (at 0 MB): 138 files, 36 directories, 246810 blocks of 4096 used
+[   11.765764]: bsd_init: calling VFS_ROOT
+[   11.765792]: bsd_init: calling devfs_kernel_mount
+[   11.766800]: bsd_init: calling siginit
+[   11.766809]: bsd_init: calling bsd_utaskbootstrap
+[   11.767260]: bsd_init: calling mountroot_post_hook
+[   11.767269]: bsd_init: done
+[   11.767280]: vm_free_delayed_pages: initialized 0 free pages
+[   11.767819]: VM Swap Subsystem is ON
+[   11.775270]: No POST boot-arg set.
+[   11.775280]: bsd_init: bsd_do_post - doneload_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   11.784419]: load_init_program: attempting to load /sbin/launchd
+[   11.798142]: apfs: device 1,1: requests to it cost next to nothing (a disk in memory)
+[   11.806850]: apfs: volume 0 "redwood" of container 0 (at 0 MB): 76 files, 19 directories, 499 blocks of 4096 used
+[   12.302384]: apfs: pagein asks for 32768 bytes at a time (page size 16384)
+[   12.326183]: shared_region: 0xd4c3de9b1fe264af [4(hello_dyn)] check_np(0x16f903c00) vm_shared_region_start_address() failed
+[   12.331604]: minisandbox: request 2 (first seen from hello_dyn[4]): allowed
+[   12.338659]: shared_region: 0xd4c3de9b1fe264af [4(hello_dyn)] check_np(0x16f903190) vm_shared_region_start_address() failed
+[   12.822902]: minisandbox: request 4 (first seen from hello_dyn[4]): answered
+[   13.018029]: vnode_create_internal: alias vnode 0xfffffff42e4f4f40 is in state of change (start)
+[   13.020172]: vnode_create_internal: alias vnode 0xfffffff42e4f4f40 is in state of change (end)
+[   13.483302]: skip attaching fsw to lo0 using legacy TX modelReinit'd ND information for interface lo0
+[   13.483479]: Reinit'd ND information for interface lo0
+[   13.498017]: [System Event] [175474092] [INFO] [Subsystem: launchd] [Event: fsck] Skipping boot-task
+[   13.498472]: [System Event] [175480059] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Skipping boot-task
+[   13.498918]: [System Event] [175485855] [INFO] [Subsystem: launchd] [Event: data-protection] Skipping boot-task
+[   13.499346]: [System Event] [175491411] [INFO] [Subsystem: launchd] [Event: finish-obliteration] Skipping boot-task
+[   13.499778]: [System Event] [175497031] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Skipping boot-task
+[   13.500226]: [System Event] [175502852] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+[   13.500811]: [System Event] [175510459] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+[   13.501233]: [System Event] [175515939] [INFO] [Subsystem: launchd] [Event: restore-datapartition] optional boot task not present
+[   13.501683]: [System Event] [175521787] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Skipping boot-task
+[   13.502118]: [System Event] [175527451] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+[   13.502554]: [System Event] [175533123] [INFO] [Subsystem: launchd] [Event: MSUEarlyBootTask] Skipping boot-task
+[   13.502986]: [System Event] [175538735] [INFO] [Subsystem: launchd] [Event: fips] Skipping boot-task
+[   13.503423]: [System Event] [175544427] [INFO] [Subsystem: launchd] [Event: keybag] Skipping boot-task
+[   13.503855]: [System Event] [175550036] [INFO] [Subsystem: launchd] [Event: usermanagerd] Skipping boot-task
+[   13.504361]: [System Event] [175556603] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Skipping boot-task
+[   13.613893]: memorystatus_update(enter): pid 6, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.613920]: memorystatus_update: init: limit on pid 6 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   13.635866]: memorystatus_update(enter): pid 7, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.635896]: memorystatus_update: init: limit on pid 7 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   13.664256]: memorystatus_update(enter): pid 8, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.664286]: memorystatus_update: init: limit on pid 8 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   13.688373]: memorystatus_update(enter): pid 9, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.688403]: memorystatus_update: init: limit on pid 9 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   13.713206]: memorystatus_update(enter): pid 10, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.713237]: memorystatus_update: init: limit on pid 10 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   13.743135]: [System Event] [178527735] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+[   13.765075]: [System Event] [178806259] [INFO] [Subsystem: launchd] [Event: init_featureflags] Skipping boot-task
+[   13.787816]: [System Event] [179096736] [INFO] [Subsystem: launchd] [Event: auearlyboot] Skipping boot-task
+[   13.800188]: [System Event] [179325836] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+[   13.824193]: [System Event] [179561531] [INFO] [Subsystem: launchd] [Event: finish-restore] Skipping boot-task
+[   13.849153]: [System Event] [179879699] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+[   13.881800]: [System Event] [180298100] [INFO] [Subsystem: launchd] [Event: sysstatuscheck] Skipping boot-task
+[   13.908524]: [System Event] [180640220] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+[   13.949655]: [System Event] [181172211] [INFO] [Subsystem: launchd] [Event: launchd_cache_loader] Skipping boot-task
+[   13.951175]: memorystatus_update(enter): pid 6, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.951202]: memorystatus_update: init: limit on pid 6 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   13.953647]: memorystatus_update(enter): pid 10, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.953673]: memorystatus_update: init: limit on pid 10 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   13.959642]: memorystatus_update(enter): pid 7, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   13.959671]: memorystatus_update: init: limit on pid 7 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   14.017455]: [System Event] [182226751] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+[   14.059649]: memorystatus_update(enter): pid 9, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.059677]: memorystatus_update: init: limit on pid 9 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   14.126242]: memorystatus_update(enter): pid 8, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.126271]: memorystatus_update: init: limit on pid 8 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   14.158607]: memorystatus_update(enter): pid 12, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.158637]: memorystatus_update: init: limit on pid 12 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   14.186902]: memorystatus_update(enter): pid 12, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.186930]: memorystatus_update: init: limit on pid 12 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   14.220094]: minisandbox: privilege 1002 refused to logd[10] (first time)
+[   14.478771]: memorystatus_update(enter): pid 14, priority 210, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.478790]: memorystatus_update: init: limit on pid 14 (-1MB F ) targeting priority(210) dirty?=0x0 
+[   14.493920]: memorystatus_update(enter): pid 14, priority 30, dirty=0x0, Active(-1MB NF), Inactive(-1MB, NF)
+[   14.493949]: memorystatus_update: init: limit on pid 14 (-1MB F ) targeting priority(30) dirty?=0x0 
+[   14.523276]: minisandbox: request 12 (first seen from cfprefsd[14]): allowed
+[   39.648268]: GenericARMPE: the slower cores started too: 8 processors running

@@ -15,12 +15,14 @@ void hook_main(const void *dt, const struct payload *xnu)
     REC->sctlr = REC->el == 2 ? sysreg(sctlr_el2) : sysreg(sctlr_el1);
     REC->freq = sysreg(cntfrq_el0);
     REC->before = sysreg(cntvct_el0);
+    int ran = xnu_running();
     xnu_collect();
-    int asked = REC_ASK[0] == ASK && REC_ASK[1] == ASK;
-    REC_ASK[0] = REC_ASK[1] = 0;
+    int asked = REQUEST[0] == ASK && REQUEST[1] == ASK;
+    if (asked) REQUEST[0] = REQUEST[1] = 0;
     __asm__ volatile("dsb sy" ::: "memory");
     REC->stage = 1;
     if (xnu && !asked) return;      // Debian as always, without a delay
+    if (ran) { REC->result = 0xbad8; return; }      // never XNU after XNU, whatever memory says: that would be a loop
 
     REC->result = gust_display(dt, 1 << 20);
     REC->stage = 2;
@@ -56,5 +58,5 @@ void hook_fault(uint64_t esr, uint64_t elr, uint64_t far)
     REC->elr = elr;
     REC->far = far;
     __asm__ volatile("dsb sy" ::: "memory");
-    if (xnu_running()) reset();     // Linux cannot start any more
+    if (xnu_running()) xnu_faulted(esr, elr, far);      // Linux cannot start any more
 }

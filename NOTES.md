@@ -55,8 +55,8 @@ The bus did not block EL1 from reading OVL0 or TOPRGU.
 Built 2026-12-30 in WSL from the Merlinx tree `efd7f1bb`, clang 18, in one minute; its kernel is the one of all these ports.
 `pack.py --boot BOOT out/hook.bin OUT KERNEL` puts it behind the hook: 65 MB unpacked, ends at 0x44217428, below the ramdisk.
 
-- **Debian starts as always unless it asked for XNU**: "GUSTXNU0" twice at 0x4d0ef000. The request is erased before anything else.
-  It survives a normal restart (seen). Debian's ramoops puts a header there when it starts, so write it after that.
+- **Debian starts as always unless it asked for XNU**: "GUSTXNU0" twice at 0x80222000, put there by `load-disk`'s kexec. The request is erased before
+  anything else, and XNU never starts right after XNU (0xbad8).
 - `xnu.c` checks clock, exception level and that 0xc0000000-0xfe000000 is free in this start's device tree, else Linux starts.
 - XNU panics or 15 s pass: it comes back, the screen stays 6 s, PSCI reset. It hangs: the firmware's watchdog, about 30 s.
   The next start is Debian, with result, times and log at 0x4d0e0000 (`struct record`, `REC_LOG`).
@@ -136,6 +136,21 @@ On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) 
 - `toprgu=0x10007000` (`xnu.patch`) feeds the watchdog every 10 s: 75 s without a reset. The same run without it was reset after about 30 s, so the
   watchdog is real and still guards against a hang.
 - **A reset by the watchdog loses XNU's log**: the bootloader starts twice and the stash is gone. Only a normal return brings the log back.
+
+### Apple's launchd
+
+2026-12-30, `launchd-phone.log`: 45 s on eight cores, then Linux came back by itself. Process 1 is `launchd` of iOS 16.5, unchanged. It started `logd`,
+`notifyd`, `cfprefsd` and `distnoted` of iOS and three helpers of the Merlinx port. That port's `init` ran before it: 23 checks, 0 failed. `svc_test` passes in
+QEMU; on the phone its result is in the part of the log that is cut out.
+
+- Two disks: md0 with 968 MB (`ios-image.py PORT OUT launchd`), and md1, 4 MB, carried with the kernel: the port's `userland/root.apfs`, built with
+  `RC_JOBS=gust/rc.jobs` and a short `JOBS`. 1.9 GB of memory stay free.
+- The port's whole system image, 2.5 GB, starts in QEMU. On the phone kexec needs 13 minutes to take it and it never got as far as XNU.
+- **pstore is no place for the request.** After a reset by the watchdog the bootloader saves pstore to `expdb` ("kedump") and copies that old dump back over
+  0x4d010000-0x4d0effff at every later start. Before that a request at 0x4d0ef000 survived. The record of the hook is written after it, so it is fine.
+- **A boot loop, our fault.** launchd writes more than the 56 KB kept, and the end of the log was copied from an odd address. Without the MMU that is an
+  alignment fault (ESR 0x96000021); QEMU does not show it. The fault handler reset the phone, the next start tried the same copy, and so on. Now the copy
+  is aligned, a fault there is noted once (reason 0xfa) and Linux starts. Way out of such a loop: Volume Down + Power, flash `boot_a`.
 
 ### Fastboot without buttons
 

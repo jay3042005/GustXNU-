@@ -2,7 +2,7 @@
 
 Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`gust`, MediaTek MT6768).
 
-**XNU starts on this phone, on all eight cores, and runs unchanged command-line programs of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log).
+**XNU starts on this phone, on all eight cores, and runs Apple's own `launchd` with the first background services of iOS 16.5. There is no home screen, no touch, and nothing to install.** First runs, all on 2026-12-30: [XNU alone](xnu-phone.log), [a program of ours](first-phone.log), [programs of iOS](ios-phone.log), [eight cores for 75 s](cores-phone.log), [launchd](launchd-phone.log).
 
 | Step | State |
 |---|---|
@@ -15,6 +15,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | A first program on top of it | works on the phone, 2026-12-30: 15 s, then back to Linux by itself |
 | Command-line programs of iOS 16.5 | **work on the phone**, 2026-12-30: 6 of 6, with Apple's shared library, from a 967 MB disk in memory |
 | All eight cores, and longer than the watchdog's 30 s | works on the phone, 2026-12-30: 75 s, then back to Linux by itself |
+| Apple's `launchd` with `logd`, `notifyd`, `cfprefsd`, `distnoted` | **works on the phone**, 2026-12-30: 45 s, then back to Linux by itself |
 | Home screen, graphics, touch, storage | not yet |
 
 <img src="first-qemu.png" width="300" alt="XNU's boot text, here in the emulator, then the first program counting seconds">

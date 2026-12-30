@@ -19,6 +19,7 @@ struct stash { uint64_t magic, state, reason, code, elr, far, size, started, end
 #define TABLES_END 0x80222000
 #define STASH 0x4853415453554e58      // "XNUSTASH"
 enum { NONE, STARTED, RETURNED };
+#define FAULTED 0xfa       // a reason of our own: not XNU, this code
 
 #define HOLD 6      // seconds the last screen stays
 
@@ -171,9 +172,11 @@ static void keep(uint64_t log, uint64_t size)
     uint64_t room = REC_LOG_SIZE, head = room / 4;
     if (size > 2 << 20) size = 0;
     if (size > room) {
+        // Without the MMU an address that is no multiple of 8 is a fault, which the emulator does not show.
+        uint64_t skip = (size - (room - head) + 15) & ~15ull;
         copy((uint64_t)ST->text, log, head);
-        copy((uint64_t)ST->text + head, log + size - (room - head), room - head);
-        size = room;
+        copy((uint64_t)ST->text + head, log + skip, size - skip);
+        size = head + size - skip;
     } else copy((uint64_t)ST->text, log, size);
     ST->size = size;
 }
@@ -193,10 +196,24 @@ void xnu_returned(uint64_t log, uint64_t size, uint64_t reason, uint64_t code, u
     reset();
 }
 
+void xnu_faulted(uint64_t esr, uint64_t elr, uint64_t far)
+{
+    ST->reason = FAULTED;
+    ST->code = esr;
+    ST->elr = elr;
+    ST->far = far;
+    ST->size = 0;
+    ST->state = RETURNED;
+    __asm__ volatile("dsb sy" ::: "memory");
+    reset();
+}
+
 // After the reset: the log of the last run goes where Linux can read it.
 void xnu_collect(void)
 {
     if (!xnu_running()) return;
+    ST->magic = 0;      // first: a fault in here must not come back at the next start
+    __asm__ volatile("dsb sy" ::: "memory");
     REC->xnu_state = ST->state;
     if (ST->state == STARTED) keep(ST->log, *(volatile uint32_t *)ST->log_len);     // hung: what had reached the memory
     REC->xnu_reason = ST->reason;
@@ -209,5 +226,5 @@ void xnu_collect(void)
     uint64_t size = ST->size <= REC_LOG_SIZE ? ST->size : 0;
     copy(REC_LOG, (uint64_t)ST->text, size);
     REC->xnu_log = size;
-    ST->magic = ST->state = 0;
+    ST->state = 0;
 }

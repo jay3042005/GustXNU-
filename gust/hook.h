@@ -14,9 +14,10 @@ struct record {
 #define REC ((volatile struct record *)0x4d0e0000)
 #define REC_LOG 0x4d0e1000          // that run's log: its start and its end
 #define REC_LOG_SIZE 0xe000
-#define REC_ASK ((volatile uint64_t *)0x4d0ef000)
 #define MAGIC 0x3142525054535547    // "GUSTPRB1"
 #define ASK   0x30554e5854535547    // "GUSTXNU0", twice: start XNU once
+// Put there by load-disk's kexec. Not in pstore: after a watchdog reset the bootloader copies an old dump over that at every start.
+#define REQUEST ((volatile uint64_t *)0x80222000)
 
 struct payload;
 uintptr_t gust_display(const void *dt, size_t size);
@@ -24,6 +25,7 @@ void xnu_collect(void);
 uint64_t xnu_boot(const void *dt, const struct payload *p, uintptr_t screen);
 const struct payload *xnu_next(const struct payload *own);
 int xnu_running(void);
+void xnu_faulted(uint64_t esr, uint64_t elr, uint64_t far) __attribute__((noreturn));
 void reset(void) __attribute__((noreturn));
 uint32_t cached_crc(uint64_t at, uint64_t end, uint64_t tables) __attribute__((visibility("hidden")));
 void start_xnu(uint64_t entry, uint64_t boot_args) __attribute__((noreturn));

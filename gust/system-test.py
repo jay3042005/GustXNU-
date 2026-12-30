@@ -20,7 +20,7 @@ def asm(text, base):
 
 # What the bootloader does: the kernel in place, arguments in x0-x3, interrupts off. (QEMU keeps the first
 # megabyte of RAM for itself while it loads files.)
-LK = asm(f"""msr daifset, #15
+LK_TEXT = f"""msr daifset, #15
 ldr x9, ={FILE:#x}
 ldr x10, ={KERNEL:#x}
 ldr x11, =0x3400000
@@ -38,13 +38,15 @@ ldr x9, =0x50020000      // the first time round, as if Linux had asked for XNU
 ldr x10, [x9]
 cbnz x10, 2f
 str x9, [x9]
-ldr x9, =0x4d0ef000
+ldr x9, =0x80222000
 ldr x10, =0x30554e5854535547
 stp x10, x10, [x9]
 2: ldr x9, =0x4ff10000
 msr vbar_el1, x9
 ldr x9, ={KERNEL:#x}
-br x9""", START)
+br x9"""
+LK = asm(LK_TEXT, START)
+ALWAYS = asm(LK_TEXT.replace("cbnz x10, 2f\n", ""), START)       # the request is there at every start
 # Stands in for Linux: notes what it was given.
 FAKE = asm(f"""nop
 b entry
@@ -167,6 +169,12 @@ def xnu_cycle(hook, dtb, regs, kernel):
 
     (OUT / "xnu.pgm").replace(OUT / "first.pgm")
     (OUT / "xnu.log").replace(OUT / "first.log")
+
+    # A request that does not go away must not start XNU for ever.
+    _, (seen, rec) = run(image, dtb, regs, 90, [(SEEN, 72), (REC, 224)], "loop", watch, lk=ALWAYS)
+    got = record(rec)[0]
+    assert struct.unpack("<9Q", seen)[8] == 0x600d and got["result"] == 0xbad8 and struct.unpack("<7Q", rec[168:224])[0] == 2, got
+    print("a request that stays: one run, then Linux")
 
     # Something that is no program: XNU gives up, Linux follows.
     image, *_ = pack.hook_image(FAKE, hook, kernel, "virt", disk=b"nothing" * 3000)
