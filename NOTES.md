@@ -96,7 +96,17 @@ shows any device that is not APFS as `/sbin/launchd`. `pack.py ... OUT KERNEL ou
 - iOS has no sw_vers and no uname. Apple's assembler takes a semicolon for a comment, also inside inline assembly.
 - `systrace=1` fills the screen with failed calls: only for searching.
 - **Open for the phone:** the disk does not fit a boot image (the bootloader unpacks 124 MB at most). Something has to put it at 0x106000000:
-  Linux before the restart, if the memory survives the bootloader (unknown up there), or the loader, from the eMMC.
+  Linux before the restart (see below), or the loader, from the eMMC.
+
+### Memory above 4 GB survives a restart
+
+On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) held their own address as a pattern. After the restart Linux found
+328258 of them (98.6 %) exact and 3 partly overwritten. 0x144000000-0x178000000, 832 MB in one piece, had no wrong byte.
+
+- [LIKELY] The rest was reused by Linux itself, before or after the restart. The loader runs before Linux, so it should find more.
+- 0x100000000-0x140000000 held few of the pages: hardly tested.
+- So a checksum in the loader is a must: one wrong page is a broken disk.
+- Read with a small kernel module, because this kernel has no /proc/kcore and /dev/mem refuses normal memory.
 
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
 "specified root memory device, md0, has not been configured" is the expected end.
