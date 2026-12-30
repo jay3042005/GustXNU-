@@ -8,10 +8,13 @@ MEMORY = {"small": (0xc0000000, 0xfe000000), "big": (0x100000000, 0x1bfe00000)}
 BIG_DISK = 0x106000000                               # a root disk that is put there by somebody else
 VIRT, PAGE = 0xfffffff004000000, 0x4000
 MACHINES = {
-    "gust": dict(freq=13000000, io=(0x0c000000, 0x14000000), gic=(0x0c000000, 0x0c040000), psci="smc"),
-    "virt": dict(freq=62500000, io=(0x08000000, 0x18000000), gic=(0x08000000, 0x080a0000), psci="hvc"),    # QEMU
+    "gust": dict(freq=13000000, io=(0x0c000000, 0x14000000), gic=(0x0c000000, 0x0c040000), psci="smc", cores=[i << 8 for i in range(8)]),
+    "virt": dict(freq=62500000, io=(0x08000000, 0x18000000), gic=(0x08000000, 0x080a0000), psci="hvc", cores=list(range(8))),    # QEMU
 }
 ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15 systrace=1"
+
+# Eight cores, all alike to the scheduler, and the phone's watchdog fed every 10 s, so without its limit of 30 s.
+LONG = "debug=0x8 serial=0 -v cpus=8 small_cores=0 rd=md0 toprgu=0x10007000 loader_return_after="
 
 def macho(data):
     magic, _, _, _, count, _, _, _ = struct.unpack_from("<8I", data)
@@ -70,9 +73,9 @@ def tree(m, low, high, panic_log, disk):
         Tree("product"),
         Tree("options"),
         Tree("pram", [("reg", q(panic_log, 0x80000))]),
-        Tree("cpus", [], [Tree("cpu0", [("device_type", "cpu"), ("state", "running"), ("reg", 0), ("cpu-id", 0), ("timebase-frequency", q(f)),
+        Tree("cpus", [], [Tree(f"cpu{i}", [("device_type", "cpu"), ("state", "waiting" if i else "running"), ("reg", core), ("cpu-id", i), ("timebase-frequency", q(f)),
                                         ("fixed-frequency", q(f)), ("clock-frequency", q(1800000000)), ("bus-frequency", q(100000000)),
-                                        ("memory-frequency", q(100000000)), ("peripheral-frequency", q(24000000)), ("small-core", 1)])]),
+                                        ("memory-frequency", q(100000000)), ("peripheral-frequency", q(24000000)), ("small-core", 1)]) for i, core in enumerate(m["cores"])]),
         Tree("arm-io", [("device_type", "gust"), ("ranges", q(0, io, io_size)), ("#address-cells", 2), ("#size-cells", 2)], [
             Tree("gic", [("device_type", "interrupt-controller"), ("compatible", "arm,gic-v3"),
                          ("reg", q(dist - io, 0x10000, redist - io, 0x100000))]),

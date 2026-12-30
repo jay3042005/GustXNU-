@@ -31,7 +31,7 @@ hook hook-fault -DOVL_REGS=0x0f000000
 # The programs: first is XNU's root disk by itself, run and version go on the disk of ios-image.py. Apple's format, so with Theos' tools and SDK.
 if [ -n "${XNU_KERNEL:-}" ]; then (
     set +u; source "${XNU_ENV:-$HOME/gustxnu/tree/xnu-env.sh}"
-    for p in first run; do
+    for p in first run cores; do
         xnu-clang -arch arm64 -Os -static -nostdlib -ffreestanding -fno-stack-protector -fno-builtin -Wall -Wextra -Werror \
             -Wl,-e,_start -Wl,-pagezero_size,0x100000000 -o out/$p $p.c
     done

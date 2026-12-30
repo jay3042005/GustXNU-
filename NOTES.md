@@ -114,7 +114,7 @@ On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) 
   tree built in and ignores any other; the test replaces it in its copy.
 - On the phone, 2026-12-30: kexec with eight cores works, the check of 967 MB takes 0.35 s, and nothing was damaged in two of two runs.
 - `load-disk DISK XNU` also brings a newer XNU (`pack.py --next FLASHED.img OUT KERNEL DISK`), used once instead of the one in the boot image. So a new
-  kernel or disk needs no flashing, only a new loader does. Works in QEMU; not used on the phone yet.
+  kernel or disk needs no flashing, only a new loader does. Works on the phone.
 
 ### Programs of iOS 16.5 on the phone
 
@@ -122,7 +122,20 @@ On the phone, 2026-12-30, one normal restart from Debian. 332800 pages (1.3 GB) 
 1.1 s together, then Linux came back by itself.
 
 - The first try ended in SIGBUS in process 1. XNU puts the stack of a new program on 8 bytes; the CPU wants 16 when it is used. Apple's programs align
-  it at their start, ours did not. **QEMU does not check this.** `first` had been lucky (off by 0), `run` was off by 8. Fixed in `sys.h`.
+  it at their start, ours did not. **QEMU does not check this.** `first` had been lucky (off by 0), `run` was off by 8; it changes from run to run.
+  Fixed in `sys.h`.
+
+### Eight cores and the watchdog
+
+2026-12-30, `cores-phone.log`, brought with `load-disk - XNU` and not flashed:
+
+- The kernel starts cores 1 to 7 with PSCI CPU_ON over SMC, ids 0x100 to 0x700. All joined within 20 ms. The same work: 1 program 1705 ms, 4 at once
+  1706 ms, 8 at once 1845 ms.
+- `small_cores=0`: the scheduler takes all cores as alike. Six are Cortex-A55, two Cortex-A75; the kernel can pair them (`small-core`), but expects to
+  start on a fast one, and here it starts on core 0.
+- `toprgu=0x10007000` (`xnu.patch`) feeds the watchdog every 10 s: 75 s without a reset. The same run without it was reset after about 30 s, so the
+  watchdog is real and still guards against a hang.
+- **A reset by the watchdog loses XNU's log**: the bootloader starts twice and the stash is gone. Only a normal return brings the log back.
 
 ### Fastboot without buttons
 

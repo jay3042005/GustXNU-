@@ -1,4 +1,5 @@
-// On the phone, as root: load-disk DISK [XNU]. XNU: a file from pack.py --next, used instead of the one in the boot image. Has Linux put the disk where the XNU loader expects it, after everything else in Linux has
+// On the phone, as root: load-disk DISK [XNU]. XNU: a file from pack.py --next, used instead of the one in the boot image; it may
+// bring its own small disk, then DISK is "-". Has Linux put the disk where the XNU loader expects it, after everything else in Linux has
 // ended (kexec), then restart the phone; and asks for XNU. It happens at the next "systemctl kexec", or not at all: "load-disk -u".
 #include <fcntl.h>
 #include <linux/kexec.h>
@@ -15,6 +16,7 @@
 
 #define BIG_DISK 0x106000000ul
 #define NEXT 0x1a0000000ul
+#define CODE 0x19fe00000ul
 #define ASK_PAGE 0x4d0ef000
 #define ASK 0x30554e5854535547ull
 
@@ -55,15 +57,20 @@ int main(int argc, char **argv)
     if (getpid() == 1) mkdir("/dev", 0755), mount("dev", "/dev", "devtmpfs", 0, 0);       // the emulator's test
     if (!strcmp(path, "-u")) return syscall(SYS_kexec_load, 0, 0, 0, KEXEC_ARCH_AARCH64) ? fail("kexec") : ask(0);
     const char *next = argc > 2 ? argv[2] : getpid() == 1 && !access("/next", R_OK) ? "/next" : 0;
-    long bytes, more = 0;
-    void *disk = map(path, &bytes), *xnu = next ? map(next, &more) : 0;
-    unsigned long size = (bytes + 4095) & ~4095ul, code = (BIG_DISK + size + 0x1fffff) & ~0x1ffffful;
-    struct kexec_segment s[] = {
-        { disk, bytes, (void *)BIG_DISK, size },
-        { restart, sizeof(restart), (void *)code, 4096 },
-        { xnu, more, (void *)NEXT, (more + 4095) & ~4095ul },
-    };
-    if (syscall(SYS_kexec_load, code, next ? 3 : 2, s, KEXEC_ARCH_AARCH64)) return fail("kexec_load");
+    long bytes = 0, more = 0;
+    int n = 0;
+    struct kexec_segment s[3];
+    if (strcmp(path, "-")) {
+        void *disk = map(path, &bytes);
+        s[n++] = (struct kexec_segment){ disk, bytes, (void *)BIG_DISK, (bytes + 4095) & ~4095ul };
+    }
+    if (next) {
+        void *xnu = map(next, &more);
+        s[n++] = (struct kexec_segment){ xnu, more, (void *)NEXT, (more + 4095) & ~4095ul };
+    }
+    if (!n) return fprintf(stderr, "nothing to load\n"), 1;
+    s[n++] = (struct kexec_segment){ restart, sizeof(restart), (void *)CODE, 4096 };
+    if (syscall(SYS_kexec_load, CODE, n, s, KEXEC_ARCH_AARCH64)) return fail("kexec_load");
     if (ask(ASK)) return 1;
     printf("ready: disk of %ld bytes, XNU of %ld\n", bytes, more);
     if (getpid() == 1) reboot(LINUX_REBOOT_CMD_KEXEC);
