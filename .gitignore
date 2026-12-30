@@ -1,0 +1,5 @@
+/upstream/
+out/
+__pycache__/
+*.img
+*.dtb

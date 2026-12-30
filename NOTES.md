@@ -1,0 +1,90 @@
+# iOS kernel (XNU) on the POCO C65
+
+Checked 2026-12-30. **The Gust display probe runs under QEMU, not on the phone. XNU and iOS have not booted here.**
+Support claims for other phones are the projects' own.
+
+## Gust display diagnostic (PC only)
+
+Run `bash gust/build.sh` in WSL. It uses the existing AArch64 GCC/binutils,
+static cross libc, qemu-aarch64-static, the Merlinx font and the Linux tree's `scripts/dtc/libfdt` (`LIBFDT` overrides
+its directory). `gust/out/display.bin` is a callable AArch64 function, **not a boot image**. With a stack and a
+page-aligned code base, pass the LK DT pointer and readable byte count in x0/x1. It returns the drawn address or 0.
+`gust/out/replay` runs the flat bytes against `../poco-c65/info/live.dtb` and anonymous pages modeling OVL0 and
+video RAM. `out/strip.pgm` shows the result. This cannot prove live MMIO access, the format bits or visibility under layer 3.
+
+- Trust the packed little-endian `/chosen/atag,videolfb` only when it agrees with the big-endian framebuffer
+  reservation (`../poco-c65/info/live.dts:52,539`). The separate `videolfb-*` properties name a different panel.
+- Layer 0: 720x1600 at 2944 bytes/row, buffer 0x7dc50000 or 0x7e54c000. Layer 3 at 0x7e0ce000 is not a target.
+  `../poco-c65/info/hyperos-hang/expdb-off.txt:8168,8959-8961`. No OVL writes, clock changes or watchdog resets.
+- Do not copy the reference chain stub to 0x4a000000. It overlaps the captured recovery initrd
+  [0x47c80000,0x4a54f768). LK entered at 0x40080000 with DT at 0x4bc80000 (`info/test1/expdb.txt:20093`).
+  Recheck live reservations each boot before allocating kernel or scratch space.
+
+## The probe in front of Linux
+
+`gust/pack.py --boot` puts `out/hook.bin` behind the kernel of a boot image that already works and points the kernel's
+first branch at it. Ramdisk, stock dtb and every other kernel byte stay the same. At start: draw, wait 3 seconds, start
+Linux with the bootloader's registers. No copying, no reset, no watchdog write. An exception is noted and Linux starts anyway.
+A read that hangs the bus cannot be caught: then hold Volume Down + Power and flash the old image.
+
+The record is at 0x4d0e0000 (`struct record` in `gust/hook.c`), inside the firmware's no-map range, so Linux leaves it alone.
+`gust/system-test.py` starts it under QEMU: good case, wrong pitch, no device tree, bus fault, and the real kernel behind it.
+QEMU cannot show the real display registers, GenieZone or the bootloader's watchdog. Not run on the phone yet.
+
+## Answer
+
+Possible in principle: Apple's kernel is open source and several projects run it on the same chip, MT6768, with iOS 16.5
+or 16.7 on top. No port for the C65 (`gust`/`gale`) was found on GitHub. The nearest one is the Realme 6i.
+
+It would be an experiment, not a daily phone: no calls, no Apple ID, no App Store, unfinished sound.
+
+**iOS 16 is the limit.** From iOS 17 Apple ships only arm64e programs, which need pointer authentication. The
+Cortex-A75/A55 lacks it. (UniXNU lists iPadOS 17 for older chips; its MT6768 port ran 17.7.11, then moved to 16.7.16.)
+
+## Ports on this chip
+
+| Project | Phone | Reported |
+|---|---|---|
+| [bn2002/hakios-rmx2042](https://github.com/bn2002/hakios-rmx2042) | Realme 6i | iOS 16.5: home screen, touch, GPU, Wi-Fi, battery. Storage read-only, no iOS sound, no Bluetooth |
+| [Yousef13710/IOS-for-Merlinx](https://github.com/Yousef13710/IOS-for-Merlinx) | Redmi Note 9 | iOS 16.5: also saved data, some Bluetooth and camera. **Builds on Linux.** Does not charge |
+| [RichkovGit/hakios-lancelot](https://github.com/RichkovGit/hakios-lancelot) | Redmi 9 | iOS 16.5: also rotation, flashlight. About 30 frames/s |
+| [Dracen-W/UniXNU-merlinx](https://github.com/Dracen-W/UniXNU-merlinx) | Redmi Note 9 | iOS 16.7.16: 8 cores, GPU, sound, saved data. No Wi-Fi. Paused |
+| [efremmanac-prog/xnu-kernel-mtk-helio-coful](https://github.com/efremmanac-prog/xnu-kernel-mtk-helio-coful) | Moto G31 | iOS 16.5: Wi-Fi, Safari, GPU at 950 MHz |
+
+`upstream/` holds the first two for reading: `1e2721dc` and `efd7f1bb`. None of their scripts were run.
+
+## This phone against the Realme 6i
+
+| Part | Realme 6i | POCO C65 | Work |
+|---|---|---|---|
+| Chip, GPU, power chip | MT6768, Mali-G52, MT6358 | same | small |
+| Screen | 720x1600, set up by the bootloader | 720x1600, NT36528 | small, [LIKELY] the same method |
+| Touch | NT36525B on SPI2, reset GPIO 23 | NT36528 on spi0, reset GPIO 92, irq GPIO 1 | medium; our Linux driver knows the protocol |
+| Wi-Fi | `soc1_0` firmware | same file names | small to medium |
+| Boot | one `boot`, 32 MB | `boot_a`, 64 MB, stock dtb must stay inside | medium |
+| RAM | 4 GB | 6 GB | memory map; the Infinix reference has 6 GB |
+| Charging | MT6370 | SC89890H on i2c 6 | **must be solved first** |
+| Speaker | SIA8101 | FS15xx / AW87359 | large, last |
+
+## Rules for this phone
+
+- **Never run the upstream installers here.** The Realme one rewrites the partition table; the Merlinx one deletes `super`,
+  `cache` and `userdata` from it and creates other partitions.
+- No partition table change is needed: the partition name is `SYSTEM_PART` in `mtkloader.c` and `EMMC_PART` in
+  `redwood_emmc.c`. The 2.3 GB system image does not fit in `cust` (2 GB). `userdata` fits and costs Android or Debian.
+- `fastboot boot` crashes this bootloader, so every test is a write to `boot_a`. Keep a known-good image ready.
+- iOS there has no charging control. The charger chip acts on its own: test on battery, short runs, watch the temperature.
+- The Merlinx loader changes a CPU PLL; the kernel's optional GPU boost asks for 1000 mV, above the 950 mV
+  limit in `../GustLinux/kernel/board/mt6768-xiaomi-gust.dts:219`. Leave clocks, PMIC and charger untouched.
+- The display function returns to its caller. Reset alone is not a one-shot exit: LK can load the same `boot_a`
+  again. Do not flash a standalone reset loop. Before a device test, verify a bounded handoff to a known-good
+  system, a watchdog fallback and battery-temperature protection. The Debian userspace guard is absent before boot.
+- Apple's files are not in these repositories. The scripts download iOS from Apple, whose licence allows iOS only on Apple
+  devices. Never publish an image that contains it.
+
+## Order, if we do it
+
+1. Build the kernel and loader from the Merlinx tree in WSL (it needs Linux x86-64 and 18-20 GB).
+2. Add a `gust` device: memory map, `boot_a`, stock dtb, partition name. Checks on the PC only.
+3. First start: text on the screen, then a return to fastboot by itself. No iOS.
+4. Touch, then storage, then the iOS home screen, then Wi-Fi.
