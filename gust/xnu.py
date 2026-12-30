@@ -1,0 +1,132 @@
+"""Prepare XNU for the loader (xnu.c): segments at their places, device tree, boot arguments, and the few changes
+to the kernel's code that this phone needs. Everything that can be worked out on the PC is worked out here.
+"""
+import struct
+
+LOW, HIGH = 0xc0000000, 0xfe000000                  # memory nothing else uses on this phone; xnu.c checks it at every start
+VIRT, PAGE = 0xfffffff004000000, 0x4000
+SLIDE = LOW - VIRT
+MACHINES = {
+    "gust": dict(freq=13000000, io=(0x0c000000, 0x14000000), gic=(0x0c000000, 0x0c040000), psci="smc"),
+    "virt": dict(freq=62500000, io=(0x08000000, 0x18000000), gic=(0x08000000, 0x080a0000), psci="hvc"),    # QEMU
+}
+ARGS = "debug=0x8 serial=0 -v cpus=1 rd=md0 loader_return_after=15"
+
+def macho(data):
+    magic, _, _, _, count, _, _, _ = struct.unpack_from("<8I", data)
+    assert magic == 0xfeedfacf
+    at, segments, symbols, entry = 32, [], {}, None
+    for _ in range(count):
+        cmd, size = struct.unpack_from("<2I", data, at)
+        if cmd == 0x19:
+            name, va, room, off, filled = struct.unpack_from("<16s4Q", data, at + 8)
+            if room: segments.append((name.rstrip(b"\0").decode(), va, room, data[off:off + filled]))
+        elif cmd == 2:
+            off, n, strings, _ = struct.unpack_from("<4I", data, at + 8)
+            for i in range(n):
+                s, kind, _, _, value = struct.unpack_from("<IBBHQ", data, off + 16 * i)
+                if not kind & 0xe0 and value: symbols[data[strings + s:data.index(b"\0", strings + s)].decode()] = value
+        elif cmd == 5: entry, = struct.unpack_from("<Q", data, at + 16 + 32 * 8)
+        at += size
+    return segments, symbols, entry
+
+class Tree:
+    """Apple's device tree: node = property count, child count, properties, children."""
+    def __init__(self, name, props=(), children=()):
+        self.props, self.children = [("name", name)] + list(props), list(children)
+    def bytes(self):
+        out = struct.pack("<2I", len(self.props), len(self.children))
+        for name, v in self.props:
+            v = v.encode() + b"\0" if isinstance(v, str) else struct.pack("<I", v) if isinstance(v, int) else v
+            out += name.encode().ljust(32, b"\0") + struct.pack("<I", len(v)) + v + bytes(-len(v) % 4)
+        return out + b"".join(c.bytes() for c in self.children)
+
+def nvram():
+    """An empty CHRP image; IOKit wants one."""
+    import zlib
+    def header(sig, size, name):
+        h = bytearray(struct.pack("<BBH12s", sig, 0, size // 16, name))
+        s = sum(h)
+        while s > 255: s = (s & 255) + (s >> 8)
+        h[1] = s
+        return bytes(h)
+    image = bytearray(header(0x5a, 0x20, b"nvram") + bytes(16) + header(0x70, 0x1fe0, b"common")).ljust(0x2000, b"\0")
+    struct.pack_into("<I", image, 20, 1)
+    struct.pack_into("<I", image, 16, zlib.adler32(image[20:]))
+    return bytes(image)
+
+q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
+
+def tree(m, panic_log):
+    f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
+    return Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
+                                ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
+        Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(LOW)), ("dram-size", q(HIGH - LOW)),
+                        ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
+                        ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
+                        ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map")]),
+        Tree("defaults", [("kern.vm_compressor", 2)]),
+        Tree("product"),
+        Tree("options"),
+        Tree("pram", [("reg", q(panic_log, 0x80000))]),
+        Tree("cpus", [], [Tree("cpu0", [("device_type", "cpu"), ("state", "running"), ("reg", 0), ("cpu-id", 0), ("timebase-frequency", q(f)),
+                                        ("fixed-frequency", q(f)), ("clock-frequency", q(1800000000)), ("bus-frequency", q(100000000)),
+                                        ("memory-frequency", q(100000000)), ("peripheral-frequency", q(24000000)), ("small-core", 1)])]),
+        Tree("arm-io", [("device_type", "gust"), ("ranges", q(0, io, io_size)), ("#address-cells", 2), ("#size-cells", 2)], [
+            Tree("gic", [("device_type", "interrupt-controller"), ("compatible", "arm,gic-v3"),
+                         ("reg", q(dist - io, 0x10000, redist - io, 0x100000))]),
+            Tree("uart0", [("device_type", "uart"), ("compatible", "mediatek,mt6577-uart"), ("reg", q(0x11002000 - io, 0x1000)), ("boot-console", 1)])]),
+    ]).bytes()
+
+def patch(segments, sym, returns_to):
+    code = [[name, va, room, bytearray(data)] for name, va, room, data in segments]
+    def at(symbol):
+        va = sym[symbol]
+        s = next(s for s in code if s[1] <= va < s[1] + len(s[3]))
+        return s[3], va - s[1]
+    def put(symbol, *words):
+        data, o = at(symbol)
+        struct.pack_into(f"<{len(words)}I", data, o, *words)
+    RET = 0xd65f03c0
+    # No serial port is wired up. Its driver would wait for a flag that never comes, at every character.
+    for name in ("_mt6577_uart_putc", "_mt6577_uart_puts", "_vmapple_uart_init"): put(name, RET)
+    put("_vmapple_uart_transmit_ready", 0x52800020, RET)
+    put("_vmapple_uart_receive_ready", 0x52800000, RET)
+    put("_vmapple_uart_transmit_data", RET)
+    # The firmware leaves ICC_CTLR_EL1.EOImode set, XNU never deactivates an interrupt, so each would be the last.
+    # "msr ICC_BPR1_EL1, xzr" becomes "msr ICC_CTLR_EL1, xzr".
+    data, o = at("_gic_v3_irq_cpu_init")
+    o = next(i for i in range(o, o + 1024, 4) if data[i:i + 4] == struct.pack("<I", 0xd518cc7f))
+    struct.pack_into("<I", data, o, 0xd518cc9f)
+    # The text console writes alpha 0, which the display controller shows as nothing.
+    data, o = at("_vc_colors")
+    for i in range(8): data[o + 16 * i + 11] = 0xff
+    data, o = at("_loader_stub_slot")
+    assert data[o:o + 8] == b"XNULDRST"
+    struct.pack_into("<3Q", data, o + 8, returns_to, 0, SLIDE % 2**64)
+    return [(name, va, room, bytes(data)) for name, va, room, data in code]
+
+def payload(kernel, machine, returns_to, args=ARGS):
+    m = MACHINES[machine]
+    segments, sym, entry = macho(kernel)
+    up = lambda n: (n + PAGE - 1) & -PAGE
+    parts = [(va + SLIDE, room, data) for _, va, room, data in patch(segments, sym, returns_to)]
+    panic_log = up(max(to + room for to, room, _ in parts))
+    dt_at = panic_log + 0x80000
+    dt = tree(m, panic_log)
+    ba_at = dt_at + up(len(dt))
+    top = ba_at + PAGE
+    ba = struct.pack("<HH4x4Q", 2, 2, VIRT, LOW, HIGH - LOW, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)
+    ba += struct.pack("<I4xQI", 0, dt_at - SLIDE, len(dt)) + args.encode().ljust(608, b"\0")
+    ba = ba.ljust(720, b"\0") + struct.pack("<2Q", 0, HIGH - LOW)
+    assert len(args) < 608 and dt.count(b"SEEDSEED" * 8) == 1
+    parts += [(panic_log, 0x80000, b""), (dt_at, up(len(dt)), dt), (ba_at, PAGE, ba)]
+    parts.sort()
+    assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= LOW and top <= HIGH
+    head = struct.pack("<8s10Q", b"XNUPAYL1", entry + SLIDE, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], LOW, HIGH,
+                       sym["_loader_log"] + SLIDE, sym["_loader_log_len"] + SLIDE, len(parts))
+    at, table, body = len(head) + 32 * len(parts), b"", b""
+    for to, room, data in parts:
+        table += q(to, at + len(body), len(data), room)
+        body += data + bytes(-len(data) % 16)
+    return head + table + body

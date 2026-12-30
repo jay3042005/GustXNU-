@@ -25,6 +25,11 @@ hook:
     isb
     adrp    x13, stack_top
     add     sp, x13, :lo12:stack_top
+    adr     x1, hook
+    ldr     x2, payload
+    cbz     x2, 0f
+    add     x2, x1, x2
+0:  mov     x1, x2
     bl      hook_main
 
 leave:
@@ -71,11 +76,45 @@ fault:
 6:  bl      hook_fault
     b       leave
 
+// start_xnu(entry, boot_args): EL1h, MMU and caches off, as the bootloader left them.
+.global start_xnu
+start_xnu:
+    msr     daifset, #0xf
+    mov     x16, x0
+    mov     x0, x1
+    ic      iallu
+    dsb     sy
+    isb
+    br      x16
+
+// XNU comes here when it panics or its time is up (osfmk/arm64/loader_return.c): this 2 MB block mapped 1:1, or
+// the MMU off. x0 = its log, x1 = length, x2 = reason, x3 = code or ESR, x4 = ELR, x5 = FAR.
+xnu_return:
+    msr     daifset, #0xf
+    mrs     x9, sctlr_el1
+    bic     x9, x9, #0x1
+    bic     x9, x9, #0x4
+    bic     x9, x9, #0x1000
+    msr     sctlr_el1, x9
+    isb
+    ic      iallu
+    tlbi    vmalle1
+    dsb     sy
+    isb
+    adrp    x9, vectors
+    add     x9, x9, :lo12:vectors
+    msr     vbar_el1, x9
+    isb
+    adrp    x9, stack_top
+    add     sp, x9, :lo12:stack_top
+    b       xnu_returned
+
     .balign 8
-.global distance, kernel_entry
     .ascii  "GUSTHOOK"
 distance:       .quad 0
 kernel_entry:   .quad 0
+payload:        .quad 0                     // from hook, 0: none
+                .quad xnu_return - hook
 saved:          .fill 8, 8, 0
 
     .balign 2048

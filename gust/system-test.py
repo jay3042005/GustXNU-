@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start the hooked image on an emulated machine without MMU and check what the kernel is handed.
 
-system-test.py LIVE-DTB [LINUX-IMAGE]. Called by build.sh. RAM is at 0x40000000 as on the phone; the display
+system-test.py LIVE-DTB [LINUX-IMAGE [XNU-KERNEL]]. Called by build.sh. RAM is at 0x40000000 as on the phone; the display
 registers are plain memory in the test build of the hook.
 """
 import os, pathlib, socket, struct, subprocess, sys, tempfile, time
@@ -34,7 +34,14 @@ mov x2, #0x22
 mov x3, #0x33
 ldr x9, =0x4ff00000
 mov sp, x9
-ldr x9, =0x4ff10000
+ldr x9, =0x50020000      // the first time round, as if Linux had asked for XNU
+ldr x10, [x9]
+cbnz x10, 2f
+str x9, [x9]
+ldr x9, =0x4d0ef000
+ldr x10, =0x30554e5854535547
+stp x10, x10, [x9]
+2: ldr x9, =0x4ff10000
 msr vbar_el1, x9
 ldr x9, ={KERNEL:#x}
 br x9""", START)
@@ -59,7 +66,7 @@ str x10, [x9, #64]
 1: wfe
 b 1b""", 0)
 
-def run(image, dtb, regs, wait, dumps, name):
+def run(image, dtb, regs, wait, dumps, name, watch=None):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         assert len(image) <= 0x3400000
@@ -67,10 +74,10 @@ def run(image, dtb, regs, wait, dumps, name):
         for i, (at, data) in enumerate([(FILE, image), (DTB, dtb), (START, LK), (OVL, regs)]):
             (t / str(i)).write_bytes(data)
             load += ["-device", f"loader,file={t}/{i},addr={at:#x},force-raw=on"]
-        q = subprocess.Popen(["qemu-system-aarch64", "-M", "virt", "-cpu", "cortex-a55", "-m", "2G", "-display", "none",
+        q = subprocess.Popen(["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "cortex-a55", "-m", "4G", "-display", "none",
                               "-serial", "none", "-nic", "none", "-monitor", f"unix:{t}/m,server=on,wait=off", *load, "-device", f"loader,addr={START:#x},cpu-num=0"])
         try:
-            time.sleep(wait)
+            time.sleep(1 if watch else wait)
             s = socket.socket(socket.AF_UNIX); s.connect(f"{t}/m"); s.settimeout(10)
             def answer():
                 b = b""
@@ -80,6 +87,10 @@ def run(image, dtb, regs, wait, dumps, name):
                 s.sendall(c.encode() + b"\n")
                 return answer()
             answer()
+            for i in range(wait if watch else 0):
+                said = say(f'pmemsave {FB:#x} {2944 * 1600} "{t}/fb"')
+                if watch(i, (t / "fb").read_bytes(), say): break
+                time.sleep(1)
             regs_ = say("info registers")
             for i, (at, n) in enumerate(dumps):
                 said = say(f'pmemsave {at:#x} {n} "{t}/d{i}"')
@@ -89,7 +100,7 @@ def run(image, dtb, regs, wait, dumps, name):
             q.kill(); q.wait()
 
 def record(b):
-    v = struct.unpack("<11Q20I", b)
+    v = struct.unpack("<11Q20I", b[:168])
     return dict(zip("magic stage result el sctlr freq before after esr elr far".split(), v)), v[11:27]
 
 def main():
@@ -125,5 +136,53 @@ def main():
         pc = int(regs_.split("PC=")[1].split()[0], 16); rec, _ = record(rec)
         print(f"real Linux behind the hook: stage {rec['stage']}, PC {pc:#x}")
         assert rec["stage"] == 5 and pc >> 48 == 0xffff, "Linux did not turn its MMU on"
+    if len(sys.argv) > 3: xnu_cycle(good, dtb, bytes(regs), pathlib.Path(sys.argv[3]).read_bytes())
+
+def picture(fb, name):
+    """The screen, half size, grey."""
+    rows = [bytes(max(fb[y * 2944 + x * 4 + c] for c in range(3)) for x in range(720)) for y in range(1600)]
+    (OUT / name).write_bytes(b"P5\n720 1600\n255\n" + b"".join(rows))
+
+def xnu_cycle(hook, dtb, regs, kernel):
+    """Asked for once: XNU starts, comes back, the machine resets, the next start is Linux with XNU's log."""
+    image, *_, entry = pack.hook_image(FAKE, hook, kernel, "virt")
+    last = [b"", 0]
+    def watch(i, fb, say):
+        if fb != last[0]: last[:] = fb, last[1] + 1; picture(fb, "xnu.pgm")
+        r = say(f"xp /2gx {SEEN + 64:#x}")
+        return "0x000000000000600d" in r
+    _, (seen, rec, log) = run(image, dtb, regs, 90, [(SEEN, 72), (REC, 224), (REC + 0x1000, 0xe000)], "xnu", watch)
+    v = struct.unpack("<7Q", rec[168:224])
+    print("xnu: screen changes", last[1], dict(zip("state reason code elr far log ticks".split(), map(hex, v))), "result", hex(record(rec)[0]["result"]))
+    (OUT / "xnu.log").write_bytes(log[:v[5]])
+    x = struct.unpack("<9Q", seen)
+    assert x[8] == 0x600d and x[:4] == (DTB, 0x11, 0x22, 0x33) and x[7] == KERNEL + entry, "Linux did not follow"
+    assert v[0] == 2 and v[5] and b"Darwin Kernel Version" in log, "no log from XNU"
+
+    # It never comes back: the watchdog's reset (here the monitor's) has to end in Linux too.
+    image, *_ = pack.hook_image(FAKE, hook, kernel, "virt", returns=False)
+    def hang(i, fb, say):
+        if i == 8: say("system_reset")
+        return i > 8 and "0x000000000000600d" in say(f"xp /2gx {SEEN + 64:#x}")
+    _, (seen, rec, log) = run(image, dtb, regs, 40, [(SEEN, 72), (REC, 224), (REC + 0x1000, 0xe000)], "hang", hang)
+    v = struct.unpack("<7Q", rec[168:224])
+    assert struct.unpack("<9Q", seen)[8] == 0x600d and v[0] == 1 and v[5] and b"panic" in log, v
+    print("xnu hangs: Linux follows the reset, state", v[0], "log", v[5])
+
+    # A machine it was not made for (the clock differs), and memory that is somebody's: Linux right away.
+    other, *_ = pack.hook_image(FAKE, hook, kernel, "gust")
+    taken = bytearray(dtb)
+    end = struct.unpack_from(">I", dtb, 4)[0]
+    taken[end:] = b""
+    image, *_ = pack.hook_image(FAKE, hook, kernel, "virt")
+    more = struct.pack(">4Q", 0xd0000000, 0x1000, 0, 0)                 # a second entry in the memory reservation block
+    rsv = struct.unpack_from(">I", dtb, 16)[0]
+    taken[rsv:rsv] = more[:16]
+    for field in (4, 8, 12): struct.pack_into(">I", taken, field, struct.unpack_from(">I", dtb, field)[0] + 16)
+    for name, i, t, code in (("wrong clock", other, dtb, 0xbad3), ("memory in use", image, bytes(taken), 0xbad4)):
+        _, (seen, rec) = run(i, t, regs, 6, [(SEEN, 72), (REC, 224)], name)
+        got = record(rec)[0]
+        assert struct.unpack("<9Q", seen)[8] == 0x600d and got["result"] == code and not any(rec[168:224]), (name, got)
+        print(f"{name}: XNU refused ({code:#x}), Linux started")
 
 main()

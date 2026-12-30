@@ -50,6 +50,26 @@ The record of that start, read from Linux through `/dev/mem`:
 So an XNU that hangs should be reset by the watchdog, and one that lives longer has to service it. A reset starts `boot_a` again.
 The bus did not block EL1 from reading OVL0 or TOPRGU.
 
+## XNU in front of Linux
+
+Built 2026-12-30 in WSL from the Merlinx tree `efd7f1bb`, clang 18, in one minute; its kernel is the one of all these ports.
+`pack.py --boot BOOT out/hook.bin OUT KERNEL` puts it behind the hook: 65 MB unpacked, ends at 0x44217428, below the ramdisk.
+
+- **Debian starts as always unless it asked for XNU**: "GUSTXNU0" twice at 0x4d0ef000. The request is erased before anything else.
+  [LIKELY] it survives a normal restart; if not, Debian just starts.
+- `xnu.c` checks clock, exception level and that 0xc0000000-0xfe000000 is free in this start's device tree, else Linux starts.
+- XNU panics or 15 s pass: it comes back, the screen stays 6 s, PSCI reset. It hangs: the firmware's watchdog, about 30 s.
+  The next start is Debian, with result, times and log at 0x4d0e0000 (`struct record`, `REC_LOG`).
+- The log waits at 0x80200000 during the reset, because the other port saw the bootloader overwrite 0x4d010000-0x4d0effff
+  after a crash. Whether this phone keeps memory through a watchdog reset is unknown.
+- Kernel changes made by `xnu.py`: serial port functions off, EOImode cleared, console text opaque, return address.
+- Reviewed for the boot arguments in `xnu.py` without a root disk: no access to PMIC, regulators, clocks, charger, eMMC, watchdog
+  or display power. **With a root disk or RAM disk the `redwood_*` drivers start**, USB by default: review those first.
+- QEMU cannot show: the real interrupt controller under GenieZone, cache effects, how slow the text console is here.
+
+`gust/system-test.py` covers the normal way, a kernel that never returns, a wrong clock and occupied memory. The panic
+"specified root memory device, md0, has not been configured" is the expected end.
+
 ## Answer
 
 Possible in principle: Apple's kernel is open source and several projects run it on the same chip, MT6768, with iOS 16.5

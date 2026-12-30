@@ -3,12 +3,15 @@
 
 pack.py IMAGE HOOK OUT        a raw arm64 Image
 pack.py --boot BOOT HOOK OUT  a boot image (header v2, gzip kernel); everything but the kernel stays the same
+A Mach-O kernel after OUT goes behind the hook: XNU, which then starts once when Linux asks for it.
 """
 import gzip, struct, sys
+import xnu
 
+LOAD = 0x40080000
 LIMIT = 0x7c00000       # what this phone's bootloader unpacks at most
 
-def hook_image(image, hook):
+def hook_image(image, hook, kernel=None, machine="gust", returns=True, **more):
     """The Image unchanged except for the target of its first branch, then the hook."""
     image = bytearray(image)
     assert image[56:60] == b"ARM\x64", "not an arm64 Image"
@@ -21,19 +24,27 @@ def hook_image(image, hook):
     struct.pack_into("<I", image, word, 0x14000000 | (at - word) >> 2)
     hook = bytearray(hook)
     mark = hook.index(b"GUSTHOOK") + 8
-    assert hook[mark:mark + 16] == bytes(16) and hook.count(b"GUSTHOOK") == 1
+    assert hook[mark:mark + 24] == bytes(24) and hook.count(b"GUSTHOOK") == 1
     struct.pack_into("<QQ", hook, mark, at, entry)
+    if kernel:
+        here = LOAD + at
+        assert here >> 21 == (here + len(hook)) >> 21       # XNU maps one 2 MB block to come back
+        returns_to, = struct.unpack_from("<Q", hook, mark + 24)
+        hook += bytes(-len(hook) % 4096)
+        struct.pack_into("<Q", hook, mark + 16, len(hook))
+        hook += xnu.payload(kernel, machine, here + returns_to if returns else 0, **more)
     out = bytes(image) + bytes(at - len(image)) + bytes(hook)
-    assert len(out) < LIMIT
+    assert len(out) < LIMIT and LOAD + len(out) < 0x47c80000        # the ramdisk
     return out, word, at, entry
 
 def main():
     args = sys.argv[1:]
     boot = args[0] == "--boot"
-    src, hook, dst = args[boot:]
+    src, hook, dst, *kernel = args[boot:]
+    kernel = open(kernel[0], "rb").read() if kernel else None
     src, hook = open(src, "rb").read(), open(hook, "rb").read()
     if not boot:
-        out, word, at, entry = hook_image(src, hook)
+        out, word, at, entry = hook_image(src, hook, kernel)
     else:
         page = 2048
         up = lambda n: (n + page - 1) // page * page
@@ -43,7 +54,7 @@ def main():
         ds, = struct.unpack_from("<I", src, 1648)
         rest = page + up(ks)
         old = gzip.decompress(src[page:page + ks])
-        new, word, at, entry = hook_image(old, hook)
+        new, word, at, entry = hook_image(old, hook, kernel)
         assert new[:word] + old[word:word + 4] + new[word + 4:len(old)] == old
         kernel = gzip.compress(new, 9, mtime=0)
         header = bytearray(src[:page])

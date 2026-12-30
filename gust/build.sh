@@ -20,10 +20,10 @@ qemu-aarch64-static out/replay "$dtb" out/strip.pgm
 hook() {
     "$cc" "${flags[@]}" -I"$mtk" -ffreestanding -nostdlib -static -fpie -fno-stack-protector \
         -mgeneral-regs-only -mstrict-align -Wl,--gc-sections,--build-id=none,-T,hook.ld "${@:2}" \
-        hook.S hook.c display.c strings.c "$fdt"/{fdt,fdt_ro}.c -o "out/$1.elf"
+        hook.S hook.c xnu.c display.c strings.c "$fdt"/{fdt,fdt_ro}.c -o "out/$1.elf"
     aarch64-linux-gnu-objcopy -O binary "out/$1.elf" "out/$1.bin"
 }
 hook hook
-hook hook-test -DOVL_REGS=0x50000000
+hook hook-test -DOVL_REGS=0x50000000 -DPSCI_HVC
 hook hook-fault -DOVL_REGS=0x0f000000
-python3 system-test.py "$dtb" ${LINUX_IMAGE:+"$LINUX_IMAGE"}
+python3 system-test.py "$dtb" ${LINUX_IMAGE:+"$LINUX_IMAGE"} ${XNU_KERNEL:+"$XNU_KERNEL"}

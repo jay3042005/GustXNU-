@@ -1,26 +1,12 @@
-// Calls the probe and leaves a record for Linux in the reserved pstore memory.
-#include <stddef.h>
-#include <stdint.h>
+// Runs before Linux. Without a kernel behind it: the display probe. With one: XNU, if Linux asked for it, once.
+#include "hook.h"
 
 #ifndef OVL_REGS
 #define OVL_REGS 0x1400b000
 #endif
-#define TOPRGU 0x10007000
 #define SECONDS 3
 
-uintptr_t gust_display(const void *dt, size_t size);
-
-// 0x4d0e0000 is Android's pmsg zone, inside the firmware's no-map range 0x4d000000-0x4d0f0000.
-struct record {
-    uint64_t magic, stage, result, el, sctlr, freq, before, after, esr, elr, far;
-    uint32_t ovl[16], wdt[4];
-};
-#define REC ((volatile struct record *)0x4d0e0000)
-#define MAGIC 0x3142525054535547    // "GUSTPRB1"
-
-#define sysreg(r) ({ uint64_t v; __asm__ volatile("isb; mrs %0, " #r : "=r"(v)); v; })
-
-void hook_main(const void *dt)
+void hook_main(const void *dt, const struct payload *xnu)
 {
     volatile uint32_t *w = (volatile uint32_t *)REC;
     for (unsigned i = 0; i < sizeof(struct record) / 4; i++) w[i] = 0;
@@ -29,7 +15,12 @@ void hook_main(const void *dt)
     REC->sctlr = REC->el == 2 ? sysreg(sctlr_el2) : sysreg(sctlr_el1);
     REC->freq = sysreg(cntfrq_el0);
     REC->before = sysreg(cntvct_el0);
+    xnu_collect();
+    int asked = REC_ASK[0] == ASK && REC_ASK[1] == ASK;
+    REC_ASK[0] = REC_ASK[1] = 0;
+    __asm__ volatile("dsb sy" ::: "memory");
     REC->stage = 1;
+    if (xnu && !asked) return;      // Debian as always, without a delay
 
     REC->result = gust_display(dt, 1 << 20);
     REC->stage = 2;
@@ -41,6 +32,11 @@ void hook_main(const void *dt)
     REC->stage = 3;
     for (int i = 0; i < 4; i++) REC->wdt[i] = ((const volatile uint32_t *)TOPRGU)[i];
     REC->stage = 4;
+
+    if (xnu) {
+        if (REC->result) REC->result = xnu_boot(dt, xnu, REC->result);     // returns only if it refuses
+        return;
+    }
 
     // Long enough to read the text. The count ends it if the timer stands still.
     if (REC->result) {
@@ -58,4 +54,5 @@ void hook_fault(uint64_t esr, uint64_t elr, uint64_t far)
     REC->elr = elr;
     REC->far = far;
     __asm__ volatile("dsb sy" ::: "memory");
+    if (xnu_running()) reset();     // Linux cannot start any more
 }
