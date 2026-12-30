@@ -85,6 +85,19 @@ shows any device that is not APFS as `/sbin/launchd`. `pack.py ... OUT KERNEL ou
   15.08 s and Debian was back 51 s after the restart command. Log: `first-phone.log`. So root mount, starting a program,
   EL0, system calls, timer interrupts and the limit work on one core.
 
+### Programs of iOS 16.5
+
+2026-12-30, QEMU only. `ios165/fetch.sh` of the Merlinx tree fetches parts of Apple's iPhone X IPSW (20F66, arm64) from Apple and unpacks them:
+13 GB with the disk images kept. `ios-image.py` makes a root disk of it: dyld, the whole shared cache, /bin, /usr/bin, /usr/sbin: 967 MB.
+
+- `run.c` as process 1 starts `version.c`, df, mount, vm_stat, ps and ioreg. All six end with 0; the version is "iPhone OS 16.5 20F66".
+- **Memory: 0x100000000-0x1bfe00000 is one free block of 3 GB** in this phone's device tree. The kernel goes to its start, the disk to
+  0x106000000 (`big_disk=` in `xnu.py`), and the loader leaves the disk's memory alone.
+- iOS has no sw_vers and no uname. Apple's assembler takes a semicolon for a comment, also inside inline assembly.
+- `systrace=1` fills the screen with failed calls: only for searching.
+- **Open for the phone:** the disk does not fit a boot image (the bootloader unpacks 124 MB at most). Something has to put it at 0x106000000:
+  Linux before the restart, if the memory survives the bootloader (unknown up there), or the loader, from the eMMC.
+
 `gust/system-test.py` covers the normal way, a disk that is no program, a kernel that never returns, a wrong clock and occupied memory. Without a disk the panic
 "specified root memory device, md0, has not been configured" is the expected end.
 

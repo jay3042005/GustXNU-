@@ -66,7 +66,7 @@ str x10, [x9, #64]
 1: wfe
 b 1b""", 0)
 
-def run(image, dtb, regs, wait, dumps, name, watch=None):
+def run(image, dtb, regs, wait, dumps, name, watch=None, more=("-m", "4G")):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         assert len(image) <= 0x3400000
@@ -74,9 +74,10 @@ def run(image, dtb, regs, wait, dumps, name, watch=None):
         for i, (at, data) in enumerate([(FILE, image), (DTB, dtb), (START, LK), (OVL, regs)]):
             (t / str(i)).write_bytes(data)
             load += ["-device", f"loader,file={t}/{i},addr={at:#x},force-raw=on"]
-        q = subprocess.Popen(["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "cortex-a55", "-m", "4G", "-display", "none",
+        q = subprocess.Popen(["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "cortex-a55", *more, "-display", "none",
                               "-serial", "none", "-nic", "none", "-monitor", f"unix:{t}/m,server=on,wait=off", *load, "-device", f"loader,addr={START:#x},cpu-num=0"])
         try:
+            while not (t / "m").exists() and q.poll() is None: time.sleep(0.2)      # a big memory file takes a while
             time.sleep(1 if watch else wait)
             s = socket.socket(socket.AF_UNIX); s.connect(f"{t}/m"); s.settimeout(10)
             def answer():
@@ -199,4 +200,4 @@ def xnu_cycle(hook, dtb, regs, kernel):
         assert struct.unpack("<9Q", seen)[8] == 0x600d and got["result"] == code and not any(rec[168:224]), (name, got)
         print(f"{name}: XNU refused ({code:#x}), Linux started")
 
-main()
+if __name__ == "__main__": main()

@@ -13,6 +13,7 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | XNU `8796.121.2` (iOS 16.5) built, with a loader for this phone | starts in QEMU, stops at the missing root disk |
 | XNU's boot text on the phone | works, 2026-12-30: 0.65 s to the missing root disk, then back to Linux by itself |
 | A first program on top of it | works on the phone, 2026-12-30: 15 s, then back to Linux by itself |
+| Command-line programs of iOS 16.5 | run in QEMU with Apple's shared library, not on the phone yet |
 | iOS on top of it | not yet |
 
 <img src="first-qemu.png" width="300" alt="XNU's boot text, here in the emulator, then the first program counting seconds">
@@ -26,6 +27,8 @@ Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`
 | [`gust/hook.S`](gust/hook.S), [`gust/hook.c`](gust/hook.c) | Runs the probe before Linux and leaves a record in memory |
 | [`gust/xnu.py`](gust/xnu.py), [`gust/xnu.c`](gust/xnu.c) | Prepares XNU on the PC; puts it into memory, starts it and saves its log on the phone |
 | [`gust/first.c`](gust/first.c) | The first program: process 1, prints a greeting and counts seconds |
+| [`gust/run.c`](gust/run.c), [`gust/version.c`](gust/version.c) | Run programs of iOS 16.5 one after the other; ask Apple's libraries for the version |
+| [`gust/ios-image.py`](gust/ios-image.py), [`gust/ios-test.py`](gust/ios-test.py) | Make their root disk from your own download; start it in the emulator |
 | [`gust/pack.py`](gust/pack.py) | Puts the hook, and XNU, into a boot image that already works |
 | [`gust/replay.c`](gust/replay.c), [`gust/system-test.py`](gust/system-test.py) | Tests, without a phone |
 

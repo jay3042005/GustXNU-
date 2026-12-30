@@ -3,9 +3,10 @@ to the kernel's code that this phone needs. Everything that can be worked out on
 """
 import struct
 
-LOW, HIGH = 0xc0000000, 0xfe000000                  # memory nothing else uses on this phone; xnu.c checks it at every start
+# Memory nothing else uses on this phone (6 GB); xnu.c checks it at every start.
+MEMORY = {"small": (0xc0000000, 0xfe000000), "big": (0x100000000, 0x1bfe00000)}
+BIG_DISK = 0x106000000                               # a root disk that is put there by somebody else
 VIRT, PAGE = 0xfffffff004000000, 0x4000
-SLIDE = LOW - VIRT
 MACHINES = {
     "gust": dict(freq=13000000, io=(0x0c000000, 0x14000000), gic=(0x0c000000, 0x0c040000), psci="smc"),
     "virt": dict(freq=62500000, io=(0x08000000, 0x18000000), gic=(0x08000000, 0x080a0000), psci="hvc"),    # QEMU
@@ -57,11 +58,11 @@ def nvram():
 
 q = lambda *v: struct.pack(f"<{len(v)}Q", *v)
 
-def tree(m, panic_log, disk):
+def tree(m, low, high, panic_log, disk):
     f, (io, io_size), (dist, redist) = m["freq"], m["io"], m["gic"]
     return Tree("device-tree", [("compatible", "gust"), ("model", "gust"), ("device_type", "bootrom"), ("target-type", "gust"),
                                 ("platform-name", "gust"), ("serial-number", b"GUST".ljust(32, b"\0")), ("#address-cells", 2), ("#size-cells", 2)], [
-        Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(LOW)), ("dram-size", q(HIGH - LOW)),
+        Tree("chosen", [("darwin-board", "gust"), ("random-seed", b"SEEDSEED" * 8), ("dram-base", q(low)), ("dram-size", q(high - low)),
                         ("debug-enabled", 1), ("psci-method", m["psci"]), ("firmware-version", "gust"), ("unique-chip-id", q(1)), ("chip-id", 0),
                         ("board-id", 0), ("embedded-panic-log-size", 0x80000), ("nvram-bank-size", 0x2000), ("nvram-bank-count", 1),
                         ("nvram-current-bank", 0), ("nvram-proxy-data", nvram())], [Tree("memory-map", [("RAMDisk", q(*disk))] if disk else [])]),
@@ -78,7 +79,7 @@ def tree(m, panic_log, disk):
             Tree("uart0", [("device_type", "uart"), ("compatible", "mediatek,mt6577-uart"), ("reg", q(0x11002000 - io, 0x1000)), ("boot-console", 1)])]),
     ]).bytes()
 
-def patch(segments, sym, returns_to):
+def patch(segments, sym, returns_to, slide):
     code = [[name, va, room, bytearray(data)] for name, va, room, data in segments]
     def at(symbol):
         va = sym[symbol]
@@ -105,31 +106,38 @@ def patch(segments, sym, returns_to):
     for i in range(8): data[o + 16 * i + 11] = 0xff
     data, o = at("_loader_stub_slot")
     assert data[o:o + 8] == b"XNULDRST"
-    struct.pack_into("<3Q", data, o + 8, returns_to, 0, SLIDE % 2**64)
+    struct.pack_into("<3Q", data, o + 8, returns_to, 0, slide % 2**64)
     return [(name, va, room, bytes(data)) for name, va, room, data in code]
 
-def payload(kernel, machine, returns_to, args=ARGS, disk=b""):
+def payload(kernel, machine, returns_to, args=ARGS, disk=b"", big_disk=0):
+    """disk: carried along. big_disk: the size of one that is already at BIG_DISK."""
     m = MACHINES[machine]
+    low, high = MEMORY["big" if big_disk else "small"]
+    slide = low - VIRT
     segments, sym, entry = macho(kernel)
     up = lambda n: (n + PAGE - 1) & -PAGE
-    parts = [(va + SLIDE, room, data) for _, va, room, data in patch(segments, sym, returns_to)]
+    parts = [(va + slide, room, data) for _, va, room, data in patch(segments, sym, returns_to, slide)]
     panic_log = up(max(to + room for to, room, _ in parts))
     disk_at = panic_log + 0x80000
     disk += bytes(-len(disk) % PAGE)
     dt_at = disk_at + len(disk)
-    dt = tree(m, panic_log, disk and (disk_at, len(disk)))
+    root = disk and (disk_at, len(disk))
+    if big_disk:
+        assert not disk and disk_at <= BIG_DISK
+        root, dt_at = (BIG_DISK, big_disk), BIG_DISK + up(big_disk)
+    dt = tree(m, low, high, panic_log, root)
     ba_at = dt_at + up(len(dt))
     top = ba_at + PAGE
-    ba = struct.pack("<HH4x4Q", 2, 2, VIRT, LOW, HIGH - LOW, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)
-    ba += struct.pack("<I4xQI", 0, dt_at - SLIDE, len(dt)) + args.encode().ljust(608, b"\0")
-    ba = ba.ljust(720, b"\0") + struct.pack("<2Q", 0, HIGH - LOW)
+    ba = struct.pack("<HH4x4Q", 2, 2, VIRT, low, high - low, top) + struct.pack("<6Q", 0, 0, 2944, 720, 1600, 32)
+    ba += struct.pack("<I4xQI", 0, dt_at - slide, len(dt)) + args.encode().ljust(608, b"\0")
+    ba = ba.ljust(720, b"\0") + struct.pack("<2Q", 0, high - low)
     assert len(args) < 608 and dt.count(b"SEEDSEED" * 8) == 1
     parts += [(panic_log, 0x80000, b""), (dt_at, up(len(dt)), dt), (ba_at, PAGE, ba)]
     if disk: parts.append((disk_at, len(disk), disk))
     parts.sort()
-    assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= LOW and top <= HIGH
-    head = struct.pack("<8s10Q", b"XNUPAYL1", entry + SLIDE, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], LOW, HIGH,
-                       sym["_loader_log"] + SLIDE, sym["_loader_log_len"] + SLIDE, len(parts))
+    assert all(a[0] + a[1] <= b[0] for a, b in zip(parts, parts[1:])) and parts[0][0] >= low and top <= high
+    head = struct.pack("<8s10Q", b"XNUPAYL1", entry + slide, ba_at, ba_at + 40, dt_at + dt.index(b"SEEDSEED" * 8), m["freq"], low, high,
+                       sym["_loader_log"] + slide, sym["_loader_log_len"] + slide, len(parts))
     at, table, body = len(head) + 32 * len(parts), b"", b""
     for to, room, data in parts:
         table += q(to, at + len(body), len(data), room)
