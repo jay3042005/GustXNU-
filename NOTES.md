@@ -1,6 +1,6 @@
 # iOS kernel (XNU) on the POCO C65
 
-Checked 2026-12-30. **The Gust display probe has run on the phone. XNU and iOS have not booted here.**
+Checked 2026-12-30. **XNU has started on the phone, up to the missing root disk. iOS has not.**
 Support claims for other phones are the projects' own.
 
 ## Gust display diagnostic (PC only)
@@ -56,15 +56,19 @@ Built 2026-12-30 in WSL from the Merlinx tree `efd7f1bb`, clang 18, in one minut
 `pack.py --boot BOOT out/hook.bin OUT KERNEL` puts it behind the hook: 65 MB unpacked, ends at 0x44217428, below the ramdisk.
 
 - **Debian starts as always unless it asked for XNU**: "GUSTXNU0" twice at 0x4d0ef000. The request is erased before anything else.
-  [LIKELY] it survives a normal restart; if not, Debian just starts.
+  It survives a normal restart (seen). Debian's ramoops puts a header there when it starts, so write it after that.
 - `xnu.c` checks clock, exception level and that 0xc0000000-0xfe000000 is free in this start's device tree, else Linux starts.
 - XNU panics or 15 s pass: it comes back, the screen stays 6 s, PSCI reset. It hangs: the firmware's watchdog, about 30 s.
   The next start is Debian, with result, times and log at 0x4d0e0000 (`struct record`, `REC_LOG`).
 - The log waits at 0x80200000 during the reset, because the other port saw the bootloader overwrite 0x4d010000-0x4d0effff
-  after a crash. Whether this phone keeps memory through a watchdog reset is unknown.
+  after a crash. Here the log came through a PSCI reset whole. Through a watchdog reset: unknown.
 - Kernel changes made by `xnu.py`: serial port functions off, EOImode cleared, console text opaque, return address.
 - Reviewed for the boot arguments in `xnu.py` without a root disk: no access to PMIC, regulators, clocks, charger, eMMC, watchdog
   or display power. **With a root disk or RAM disk the `redwood_*` drivers start**, USB by default: review those first.
+- **On the phone, 2026-12-30, one start:** the text was seen on the screen; 0.648 s from the jump to the return, ended by the
+  expected panic, no exception. GIC v3 at 0x0c000000, MMU, caches, scheduler, IOKit and BSD start came up on one core. The phone was
+  back in Debian about 40 s after the restart command. Log: `xnu-phone.log`. The 15 s limit and the watchdog were not needed.
+- Not shown yet: running for longer, more than one core, any driver.
 - QEMU cannot show: the real interrupt controller under GenieZone, cache effects, how slow the text console is here.
 
 `gust/system-test.py` covers the normal way, a kernel that never returns, a wrong clock and occupied memory. The panic
