@@ -11,17 +11,72 @@ static void wr(uint32_t reg, uint32_t value);
 static unsigned fails;
 static bool fail(const char *what, uint32_t status) { (void)what; (void)status; fails++; return false; }
 
+static uint64_t physical(const void *p);
+static void flush(const void *p, uint32_t size);
+
 #include "emmc-read.h"
 
 static uint32_t cfg, irq, arg, count, words, lba, at, commands, stops;
 static int busy, delay, break_after = -1;       // a data error after so many words, once
 static bool open_ended, stall;
+static uint32_t dma_cfg = 0x2000, dma_ctrl = 5u << 12, dma_low, dma_high = 0xf0, patch2 = 0x24891808, transfers;
+static bool dma_breaks, card_waits;
+static uint8_t ram[sizeof(dma)];                // what the controller sees of dma: the processor's writes only after flush()
+static bool from_ram;
+
+// Beyond 4 GB, as on the phone.
+#define DMA_BASE 0x13ffff000ull
+static uint64_t physical(const void *p) { return DMA_BASE + (uint64_t)((const uint8_t *)p - (const uint8_t *)&dma); }
+
+static void flush(const void *p, uint32_t size)
+{
+	uint64_t offset = physical(p) - DMA_BASE;
+	assert(offset + size <= sizeof(dma));
+	if (from_ram) memcpy((uint8_t *)&dma + offset, ram + offset, size);
+	else memcpy(ram + offset, (const uint8_t *)&dma + offset, size);
+	from_ram = false;
+}
 
 static uint32_t content(uint64_t block, uint32_t word) { return (uint32_t)(block * 2654435761u) ^ word * 40503u; }
+
+static const uint32_t *seen(uint64_t address)
+{
+	assert(address >= DMA_BASE && address + 16 <= DMA_BASE + offsetof(__typeof__(dma), data) && address % 16 == 0);
+	const uint32_t *w = (const void *)(ram + (address - DMA_BASE));
+	uint8_t sum = 0;
+	for (int i = 0; i < 16; i++) sum += ((const uint8_t *)w)[i];
+	assert(sum == 0xff);
+	return w;
+}
+
+// The whole transfer at once, when it is started.
+static void transfer(void)
+{
+	assert(patch2 == 0x2489180a);
+	assert(!(cfg & MSDC_CFG_PIO) && card_waits && (dma_ctrl & 0x7100) == DMA_LISTS && dma_cfg == (0x2000 | DMA_CHECKSUMS));
+	transfers++;
+	if (dma_breaks) { irq |= INT_DATCRCERR; dma_cfg |= DMA_ACTIVE; return; }
+	const uint32_t *list = seen((uint64_t)(dma_high & 15) << 32 | dma_low);
+	assert((list[0] & 3) == 3);
+	const uint32_t *piece = seen((uint64_t)(list[0] >> 28) << 32 | list[2]);
+	uint64_t to = (uint64_t)(piece[0] >> 28) << 32 | piece[2];
+	assert((piece[0] & 1) && piece[3] == words * 4 && to == physical(dma.data));
+	for (uint32_t i = 0; i < words; i++) {
+		uint32_t v = content(lba + i / 128, i % 128);
+		memcpy(ram + (to - DMA_BASE) + i * 4, &v, 4);
+	}
+	from_ram = true;
+	at = words;
+	irq |= INT_XFER_COMPL;
+}
 
 static uint32_t rd(uint32_t reg)
 {
 	switch (reg) {
+	case MSDC_PATCH_BIT2: return patch2;
+	case MSDC_DMA_CFG: return dma_cfg;
+	case MSDC_DMA_CTRL: return dma_ctrl;
+	case DMA_SA_H4BIT: return dma_high;
 	case MSDC_CFG: return cfg;
 	case MSDC_INT: return irq;
 	case SDC_STS: return busy ? busy--, 1 : 0;
@@ -43,6 +98,15 @@ static uint32_t rd(uint32_t reg)
 static void wr(uint32_t reg, uint32_t value)
 {
 	switch (reg) {
+	case MSDC_DMA_CFG: assert(value & 0x2000); dma_cfg = value; return;
+	case MSDC_PATCH_BIT2: patch2 = value; return;
+	case MSDC_DMA_SA: dma_low = value; return;
+	case DMA_SA_H4BIT: assert((value & ~15u) == 0xf0); dma_high = value; return;
+	case MSDC_DMA_CTRL:
+		dma_ctrl = value & ~3u;
+		if (value & DMA_START) transfer();
+		if (value & DMA_STOP) dma_cfg &= ~DMA_ACTIVE;
+		return;
 	case MSDC_CFG: cfg = value; return;
 	case MSDC_INT: irq &= ~value; return;
 	case MSDC_FIFOCS: assert(value & MSDC_FIFOCS_CLR); return;
@@ -53,7 +117,8 @@ static void wr(uint32_t reg, uint32_t value)
 		assert(!(value & 1u << 13));                    // the direction bit: to the card
 		commands++;
 		irq |= INT_CMDRDY;
-		if (op == 12) { open_ended = false; stops++; busy = 3; words = at = 0; return; }
+		assert(!(dma_cfg & DMA_ACTIVE));
+		if (op == 12) { open_ended = card_waits = false; stops++; busy = 3; words = at = 0; return; }
 		assert(op == 17 || op == 18);
 		assert(!open_ended && value >> 16 == 512 && (op == 17) == (count == 1));
 		bool inside = false;
@@ -61,7 +126,7 @@ static void wr(uint32_t reg, uint32_t value)
 			inside |= arg >= map.piece[i].lba && arg + count <= map.piece[i].lba + map.piece[i].blocks;
 		assert(inside);
 		open_ended = op == 18;
-		lba = arg, words = count * 128, at = 0;
+		lba = arg, words = count * 128, at = 0, card_waits = true;
 		return;
 	}
 	}
@@ -104,7 +169,18 @@ int main(void)
 	expect(1808, 0);
 	assert(fails == 0 && stops > 0);
 	assert(!read_file(1808, 1, buffer) && !read_file(1800, 9, buffer) && !read_file(UINT64_MAX, 2, buffer) && fails == 3);
-	assert(!read_once(999, 1, buffer) && !read_once(99999, 2, buffer) && !read_once(100000, 1, buffer) && !read_once(5000, 257, buffer) && fails == 7);
+	assert(!read_once(999, 1, buffer, true) && !read_once(99999, 2, buffer, true) && !read_once(100000, 1, buffer, false) && !read_once(5000, 257, buffer, true) && fails == 7);
+
+	assert(transfers == commands - stops && dma_fails == 0);
+
+	// A transfer that breaks is read by PIO instead, and after a few there are no more.
+	dma_breaks = true;
+	unsigned before = transfers;
+	fails = 0;
+	expect(0, 1808); expect(0, 1808);
+	assert(transfers == before + 4 && dma_fails == 4 && fails == 4);
+	dma_breaks = false;
+	fails = 7;
 
 	// A data error is tried again; one that stays is an error, and never endless.
 	break_after = 500;

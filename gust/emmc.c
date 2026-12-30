@@ -20,6 +20,8 @@
 #include <sys/systm.h>
 
 extern vm_offset_t ml_io_map(vm_offset_t phys_addr, vm_size_t size);
+extern uint64_t kvtophys_nofail(vm_offset_t va);
+extern void FlushPoC_DcacheRegion(vm_offset_t va, size_t length);
 
 #define MSDC0 0x11230000u
 
@@ -49,6 +51,20 @@ fail(const char *what, uint32_t status)
 		printf("emmc: %s (%#x)\n", what, status);
 	}
 	return false;
+}
+
+// The kernel's own memory lies in one piece, so the address of the start is enough.
+static uint64_t
+physical(const void *p)
+{
+	return kvtophys_nofail((vm_offset_t)p);
+}
+
+// Before a transfer and after it: the caches do not see what the controller does.
+static void
+flush(const void *p, uint32_t size)
+{
+	FlushPoC_DcacheRegion((vm_offset_t)p, size);
 }
 
 #include "emmc-read.h"
@@ -97,9 +113,9 @@ check(void)
 	lck_mtx_unlock(&emmc_lock);
 	kfree_data(data, MAX_BLOCKS * BLOCK);
 	absolutetime_to_nanoseconds(mach_absolute_time() - start, &ns);
-	printf("emmc: check %s: %u of %u MB in %llu ms, checksum %#x, expected %#x, %u errors\n",
+	printf("emmc: check %s: %u of %u MB in %llu ms, checksum %#x, expected %#x, %u errors, %u of them direct\n",
 	    at == map.check_blocks && crc == map.check_crc ? "passed" : "FAILED",
-	    at >> 11, map.check_blocks >> 11, ns / 1000000, crc, map.check_crc, errors);
+	    at >> 11, map.check_blocks >> 11, ns / 1000000, crc, map.check_crc, errors, dma_fails);
 }
 
 static int
@@ -112,6 +128,33 @@ static int
 emmc_close(__unused dev_t dev, __unused int flags, __unused int devtype, __unused proc_t p)
 {
 	return 0;
+}
+
+// How the start goes: MB read by the end of every ten seconds, and the time spent on it. Said again and again,
+// because only the ends of the log survive.
+static void
+account(uint64_t start, uint32_t bytes)
+{
+	static uint64_t total, busy, said;
+	static uint32_t by[18];
+	uint64_t now = mach_absolute_time(), ns, busy_ns;
+	uint32_t slot;
+
+	total += bytes;
+	busy += now - start;
+	absolutetime_to_nanoseconds(now, &ns);
+	slot = (uint32_t)(ns / 10000000000ull);
+	if (slot < 18) {
+		by[slot] = (uint32_t)(total >> 20);
+	}
+	if (ns - said < 30000000000ull) {
+		return;
+	}
+	said = ns;
+	absolutetime_to_nanoseconds(busy, &busy_ns);
+	printf("emmc: %llu MB in %llu ms, %u errors, %u of them direct; MB after 10 s, 20 s...: %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\n",
+	    total >> 20, busy_ns / 1000000, errors, dma_fails, by[0], by[1], by[2], by[3], by[4], by[5], by[6], by[7], by[8],
+	    by[9], by[10], by[11], by[12], by[13], by[14], by[15], by[16], by[17]);
 }
 
 static void
@@ -131,6 +174,7 @@ emmc_strategy(buf_t bp)
 			count = (uint32_t)((map.blocks - block) * BLOCK);
 		}
 		lck_mtx_lock(&emmc_lock);
+		uint64_t start = mach_absolute_time();
 		while (done < count) {
 			uint32_t left = count - done, blocks = left / BLOCK, n;
 			bool direct = blocks != 0 && ((uintptr_t)(data + done) & 3) == 0;
@@ -146,6 +190,7 @@ emmc_strategy(buf_t bp)
 			}
 			done += n;
 		}
+		account(start, done);
 		lck_mtx_unlock(&emmc_lock);
 	}
 	buf_setresid(bp, buf_count(bp) - done);

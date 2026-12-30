@@ -264,3 +264,13 @@ Cortex-A75/A55 lacks it. (UniXNU lists iPadOS 17 for older chips; its MT6768 por
 2. Add a `gust` device: memory map, `boot_a`, stock dtb, partition name. Checks on the PC only.
 3. First start: text on the screen, then a return to fastboot by itself. No iOS.
 4. Touch, then storage, then the iOS home screen, then Wi-Fi.
+
+## Start time
+
+- Storage: MSDC0 now copies into memory by itself (descriptor DMA, one fixed buffer, still read commands only). On the phone, 256 MB with
+  the checksum: 17.9 s by PIO, 5.2 s now. iOS: 694 MB in 15.3 s, 0 errors.
+- The bootloader leaves `SUPPORT_64G` (bit 1 of `MSDC_PATCH_BIT2`) off. Without it the controller drops the top of the address, finds no
+  descriptor and only reports an empty queue (`MSDC_INT` 0x40). XNU's memory lies above 4 GB, so the driver sets it and checks it.
+- A transfer that fails is read again by PIO; after four there are no more tries.
+- What is left: between 40 and 100 s almost nothing is read. `lsd` builds the list of apps from nothing at every start, because `/var` is
+  empty: 45.6 s of processor time in one thread (home run of 2026-12-30), and SpringBoard waits for it.
