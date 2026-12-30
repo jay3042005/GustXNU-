@@ -2,14 +2,14 @@
 
 Work towards starting Apple's open source kernel, XNU, on the Xiaomi POCO C65 (`gust`, MediaTek MT6768).
 
-**XNU does not start on this phone yet, and there is nothing to install.** So far there is one diagnostic, tested only on an emulated machine.
+**XNU does not start on this phone yet, and there is nothing to install.** So far there is one diagnostic. It has run on the phone once.
 
 | Step | State |
 |---|---|
 | Memory map and display handover, read from the phone's own boot logs | done |
-| Display probe: finds the live framebuffer and draws a line of text | runs in QEMU |
-| Hook that runs the probe and then starts Linux as usual | runs in QEMU |
-| The same on the phone | not yet |
+| Display probe: finds the live framebuffer and draws a line of text | seen on the phone, 2026-12-30 |
+| Hook that runs the probe and then starts Linux as usual | works on the phone, 2026-12-30 |
+| Reading the record the hook leaves in memory | not yet |
 | XNU built for this phone | not yet |
 
 ## Files

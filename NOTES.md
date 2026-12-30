@@ -1,6 +1,6 @@
 # iOS kernel (XNU) on the POCO C65
 
-Checked 2026-12-30. **The Gust display probe runs under QEMU, not on the phone. XNU and iOS have not booted here.**
+Checked 2026-12-30. **The Gust display probe has run on the phone. XNU and iOS have not booted here.**
 Support claims for other phones are the projects' own.
 
 ## Gust display diagnostic (PC only)
@@ -29,7 +29,12 @@ A read that hangs the bus cannot be caught: then hold Volume Down + Power and fl
 
 The record is at 0x4d0e0000 (`struct record` in `gust/hook.c`), inside the firmware's no-map range, so Linux leaves it alone.
 `gust/system-test.py` starts it under QEMU: good case, wrong pitch, no device tree, bus fault, and the real kernel behind it.
-QEMU cannot show the real display registers, GenieZone or the bootloader's watchdog. Not run on the phone yet.
+QEMU cannot show the real display registers, GenieZone or the bootloader's watchdog.
+
+**On the phone, 2026-12-30, one start:** the text was visible, then Debian started; its USB devices appeared about 19 s after
+the restart command. So code at the bootloader's entry can read the device tree and OVL0 and write the framebuffer, layer 3 does not
+hide the text, and a pause of up to 3 s does not trip a watchdog. The record has not been read, so the exception level,
+register values and the exact pause are still unknown.
 
 ## Answer
 
